@@ -4,7 +4,7 @@ module Docs
 
     self.name = 'Homebrew'
     self.type = 'simple'
-    self.release = '6.0.3'
+    self.release = '7.0.17'
     self.base_url = 'https://docs.brew.sh/'
     self.links = {
       home: 'https://brew.sh',
