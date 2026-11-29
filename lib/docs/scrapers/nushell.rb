@@ -6,7 +6,7 @@ module Docs
     self.name = "Nushell"
     self.slug = "nushell"
     self.type = "nushell"
-    self.release = "0.113.1"
+    self.release = "0.117.0"
     self.links = {
       home: "https://www.nushell.sh/",
       code: "https://github.com/nushell/nushell",
