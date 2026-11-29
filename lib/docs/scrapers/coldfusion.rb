@@ -9,7 +9,7 @@ module Docs
       home: 'https://cfdocs.org/',
       code: 'https://github.com/foundeo/cfdocs'
     }
-    self.release = '2026-04-30'
+    self.release = '2026-11-16'
 
     html_filters.push 'coldfusion/entries', 'coldfusion/clean_html'
 
