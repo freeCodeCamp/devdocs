@@ -2,13 +2,13 @@ module Docs
   class Mongoose < UrlScraper
     self.name = 'Mongoose'
     self.type = 'simple'
-    self.release = '7.4.1'
+    self.release = '9.13.1'
     self.base_url = 'https://mongoosejs.com/docs/'
     self.root_path = 'index.html'
     self.initial_paths = %w(guide.html)
     self.force_gzip = true
     self.links = {
-      home: 'http://mongoosejs.com/',
+      home: 'https://mongoosejs.com/',
       code: 'https://github.com/Automattic/mongoose'
     }
 
@@ -22,6 +22,9 @@ module Docs
       prior.html
       migration.html
       plugins)
+
+    # Archived docs of older major versions live under e.g. 6.x/docs/
+    options[:skip_patterns] = [/\A\d+(\.\d+)*\.x\//]
 
     options[:attribution] = <<-HTML
       &copy; 2010 LearnBoost<br>

@@ -26,6 +26,7 @@ module Docs
       end
 
       def additional_entries
+        return [] unless slug.start_with?('api')
         entries = []
 
         css('h3[id]').each do |node|
@@ -41,6 +42,8 @@ module Docs
 
           type = get_type_from node
           next if type.nil?
+          # Unqualified helpers (e.g. "canMerge()") belong to the page's class
+          type = self.type unless name.match?(/[#.]/)
           entries << [name, id, type]
         end
 
