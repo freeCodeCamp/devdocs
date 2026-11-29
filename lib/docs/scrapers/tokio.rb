@@ -19,7 +19,7 @@ module Docs
     HTML
 
     version do
-      self.release = '1.53.1'
+      self.release = '1.54.1'
       self.base_url = "https://docs.rs/tokio/#{self.release}/tokio/"
     end
 
