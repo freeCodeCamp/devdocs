@@ -29,6 +29,11 @@ module Docs
       Licensed under the Apache License 2.0.
     HTML
 
+    version '13' do
+      self.release = '13.0.0'
+      self.base_url = 'https://cordova.apache.org/docs/en/latest/'
+    end
+
     version '9' do
       self.release = '9.0.0'
       self.base_url = "https://cordova.apache.org/docs/en/#{self.version}.x/"
