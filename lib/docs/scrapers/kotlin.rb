@@ -32,7 +32,7 @@ module Docs
     HTML
 
     version '2' do
-      self.release = '2.4.20'
+      self.release = '2.4.21'
       self.root_path = 'api/core/index.html'
       self.initial_paths = %w(docs/getting-started.html)
 
