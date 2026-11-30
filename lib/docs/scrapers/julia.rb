@@ -12,7 +12,7 @@ module Docs
     HTML
 
     version '1.13' do
-      self.release = '1.13.0'
+      self.release = '1.13.4'
       self.base_url = "https://docs.julialang.org/en/v#{version}/"
       self.type = 'julia'
 
