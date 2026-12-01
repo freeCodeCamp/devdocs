@@ -36,8 +36,11 @@ module Docs
     HTML
 
     version '5' do
-      self.release = '5.97.1'
+      self.release = '5.113.0'
       self.base_url = 'https://webpack.js.org/'
+      # The sidebar links to pages that are not linked from the document body.
+      options[:container] = 'div:has(> #main-content)'
+      options[:skip_patterns] = [%r{/printable\z}]
     end
 
     version '4' do
