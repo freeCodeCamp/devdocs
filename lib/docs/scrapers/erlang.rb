@@ -135,8 +135,14 @@ module Docs
       self.release = '18.3'
     end
 
+    # OTP ships patch releases for older major versions too, so the most
+    # recently published release is not necessarily the newest version.
     def get_latest_version(opts)
-      get_latest_github_release('erlang', 'otp', opts)[4..-1]
+      releases = fetch_json('https://api.github.com/repos/erlang/otp/releases?per_page=100', opts)
+      releases
+        .reject { |release| release['draft'] || release['prerelease'] }
+        .filter_map { |release| release['tag_name'][/\AOTP-([\d.]+)\z/, 1] }
+        .max_by { |version| Gem::Version.new(version) }
     end
 
     private
