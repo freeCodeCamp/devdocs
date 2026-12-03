@@ -85,7 +85,7 @@ module Docs
     end
 
     version '29' do
-      self.release = '29.1.1'
+      self.release = '29.1.3'
       include ExDoc
     end
 
