@@ -64,7 +64,17 @@ class ManifestTest < Minitest::Spec
       it "includes the doc's meta representation" do
         json = manifest.as_json
         assert_equal 1, json.length
-        assert_equal "{\"name\" => \"Test\", \"db_size\" => 776533, attribution: \"foo\", alias: nil}", json[0].to_s
+        assert_equal "{\"name\" => \"Test\", \"db_size\" => 776533, \"slug\" => \"testdoc\", attribution: \"foo\", alias: nil}", json[0].to_s
+      end
+    end
+
+    context "when the meta file has the slug of another version" do
+      it "uses the doc's slug" do
+        doc.slug = 'test'
+        doc.version = '4'
+        stub(store).exist?(meta_path) { true }
+        stub(store).read(meta_path) { '{"slug":"test", "version":"4"}' }
+        assert_equal 'test~4', manifest.as_json[0]['slug']
       end
     end
 
