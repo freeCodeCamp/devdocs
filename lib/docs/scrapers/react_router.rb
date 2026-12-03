@@ -3,21 +3,24 @@ module Docs
     self.name = 'React Router'
     self.slug = 'react_router'
     self.type = 'simple'
-    self.release = '6.4.1'
-    self.base_url = 'https://reactrouterdotcom.fly.dev/docs/en/v6'
+    self.release = '8.5.3'
+    self.base_url = 'https://reactrouter.com/'
+    self.root_path = 'home'
 
     self.links = {
-      home: 'https://reactrouterdotcom.fly.dev/',
+      home: 'https://reactrouter.com/',
       code: 'https://github.com/remix-run/react-router'
     }
 
     html_filters.push 'react_router/entries', 'react_router/clean_html'
 
-    options[:skip_patterns] = [/upgrading/]
+    options[:trailing_slash] = false
+    options[:only_patterns] = [%r{\A(start|how-to|explanation|tutorials|api)/}]
+    options[:skip_patterns] = [/upgrading/, /changelog/]
 
     options[:attribution] = <<-HTML
       &copy; React Training 2015-2019<br>
-      &copy; Remix Software 2020-2022<br>
+      &copy; Remix Software 2020-2026<br>
       Licensed under the MIT License (MIT).
     HTML
 
