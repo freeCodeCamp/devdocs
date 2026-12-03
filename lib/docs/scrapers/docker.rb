@@ -96,8 +96,7 @@ module Docs
 
     def get_latest_version(opts)
       doc = fetch_doc('https://docs.docker.com/engine/release-notes/', opts)
-      latest_version = doc.at_css('h2.scroll-mt-20 > a').content.strip
-      latest_version.rpartition(' ')[-1]
+      doc.css('h2 > a').map { |link| link.content.strip }.find { |text| text.match?(/\A\d+\.\d+/) }
     end
   end
 end
