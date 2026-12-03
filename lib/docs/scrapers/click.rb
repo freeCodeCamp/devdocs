@@ -10,7 +10,7 @@ module Docs
 
     html_filters.push 'click/pre_clean_html', 'click/entries', 'sphinx/clean_html'
 
-    options[:container] = '.body > section'
+    options[:container] = '.body'
     options[:skip] = ['changes/', 'genindex/', 'py-modindex/']
     options[:title] = false
 
@@ -20,8 +20,8 @@ module Docs
       We are not supported nor endorsed by Pallets.
     HTML
 
-    self.release = '8.1.x'
-    self.base_url = "https://click.palletsprojects.com/en/#{self.release}/"
+    self.release = '8.5.1'
+    self.base_url = 'https://click.palletsprojects.com/en/stable/'
 
     def get_latest_version(opts)
       get_latest_github_release('pallets', 'click', opts)
