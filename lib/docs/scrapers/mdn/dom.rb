@@ -1,6 +1,6 @@
 module Docs
   class Dom < MdnGit
-    # release = '2026-09-14'
+    # release = '2026-12-02'
     self.name = 'Web APIs'
     self.slug = 'dom'
     self.base_url = 'https://developer.mozilla.org/en-US/docs/Web/API'
