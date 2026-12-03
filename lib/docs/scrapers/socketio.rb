@@ -12,6 +12,7 @@ module Docs
 
     options[:trailing_slash] = false
     options[:skip] = %w(/faq /glossary)
+    options[:skip_patterns] = [/\A\/changelog\/\d/] # one page per release
 
     options[:attribution] = <<-HTML
       &copy; 2014&ndash;2021 Automattic<br>
