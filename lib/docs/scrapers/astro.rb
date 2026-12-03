@@ -16,7 +16,7 @@ module Docs
 
     options[:skip_patterns] = [/tutorial/, /getting-started/]
 
-    self.release = '5.16.5'
+    self.release = '7.4.13'
     self.base_url = 'https://docs.astro.build/en/'
     self.initial_paths = %w(install-and-setup/)
 

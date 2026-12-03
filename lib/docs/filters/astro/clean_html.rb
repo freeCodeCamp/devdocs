@@ -29,6 +29,8 @@ module Docs
 
         css('.cms-nav').remove
 
+        css('aside[aria-labelledby^="learn-astro-course"]').remove
+
         css('.copy-button-wrapper, .copy-button-tooltip').remove
 
         css('footer ~ section', 'footer').remove
