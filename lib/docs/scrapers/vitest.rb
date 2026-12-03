@@ -26,8 +26,8 @@ module Docs
     end
 
     version '4' do
-      self.release = '4.1.0'
-      self.base_url = 'https://vitest.dev/'
+      self.release = '4.1.12'
+      self.base_url = 'https://v4.vitest.dev/'
     end
 
     version '3' do
