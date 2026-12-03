@@ -6,11 +6,14 @@ module Docs
           node.parent.content = node.content
         end
 
+        css('.headerlink', '.md-content__button', '.md-source-file').remove
+
         css('pre').each do |node|
-          node.content = node.at_css('code').content
+          node.content = (node.at_css('code') || node).content
         end
 
-        at_css('#main-content')
+        # The default theme, and the Material theme
+        at_css('#main-content') || at_css('article.md-content__inner')
       end
     end
   end
