@@ -8,33 +8,30 @@ module Docs
       }
 
       def get_name
-        node = at_css('h1')
-        name = node.content
-        name.prepend "#{node['data-level']}. " if type.in?(%w(Guide Getting\ started Advanced\ topics))
-        name
+        at_css('h1').content.strip.remove(/ Object\z/)
       end
 
       def get_type
-        TYPES_BY_PATH[slug.split('/').first]
+        TYPES_BY_PATH[section] || name
+      end
+
+      # e.g. "starter" for 5x/starter/installing/ and advanced/best-practice-security/
+      def section
+        slug.split('/').reject { |part| part.match?(/\A\dx\z/) }.first
+      end
+
+      def include_default_entry?
+        !root_page?
       end
 
       def additional_entries
-        return [] unless root_page?
-        type = 'Application'
+        return [] unless section == 'api'
 
-        at_css('#api-doc').children.each_with_object [] do |node, entries|
-          if node.name == 'h2'
-            type = node.content
-            entries << [type, node['id'], 'Application'] if type == 'Middleware'
-            next
-          elsif node.name == 'h3'
-            next if type == 'Middleware'
-            name = node.content.strip
-            name.sub! %r{\(.+\)}, '()'
-            next if name == 'Methods' || name == 'Properties'
-
-            entries << [name, node['id'], type]
-          end
+        css('h3[id]').each_with_object [] do |node, entries|
+          name = node.content.strip
+          next if name.include?(' ') && !name.include?('(')
+          name = name.sub(/\(.+\)/, '()')
+          entries << [name, node['id']]
         end
       end
     end

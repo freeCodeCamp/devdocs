@@ -2,50 +2,37 @@ module Docs
   class Express
     class CleanHtmlFilter < Filter
       def call
-        i = 1
-        n = at_css("#navmenu .submenu-content a[href='#{result[:path].split('/').last}']").parent
-        i += 1 while n && n = n.previous_element
-        at_css('h1')['data-level'] = i
+        css('script', 'link', 'style', 'nav', 'aside').remove
 
-        @doc = at_css('#api-doc, main, .content')
-
-        css('nav').remove # aria-labelledby="sidebar-heading"
-
-        css('section', 'div.highlighter-rouge').each do |node|
+        css('h1 > a[href^="#"]', 'h2 > a[href^="#"]', 'h3 > a[href^="#"]', 'h4 > a[href^="#"]').each do |node|
           node.before(node.children).remove
         end
 
-        if root_page?
-          at_css('h1').remove
-          css('> header', '#menu').remove
+        # Examples come as CommonJS, ESM and TypeScript; keep the first one
+        css('.code-tabs').each do |node|
+          panel = node.at_css('.code-tabs__panel')
+          panel ? node.replace(panel.children) : node.remove
         end
 
-        # Put id attributes on headings
-        css('h2 + a[name]').each do |node|
-          node.previous_element['id'] = node['name']
-          node.remove
+        css('figure').each do |node|
+          pre = node.at_css('pre')
+          pre ? node.replace(pre) : node.before(node.children).remove
         end
 
-        css('table[border]').each do |node|
-          node.remove_attribute 'border'
+        css('pre').each do |node|
+          lines = node.css('.ec-line')
+          node.content = lines.empty? ? node.content : lines.map(&:content).join("\n")
+          node['data-language'] = 'javascript' if %w(js ts cjs mjs).include?(node['data-language'])
         end
 
-        # Remove code highlighting
-        css('figure.highlight').each do |node|
-          node['data-language'] = node.at_css('code[data-lang]')['data-lang']
-          node.content = node.content
-          node.name = 'pre'
+        css('.expressive-code', 'div:not([class])').each do |node|
+          node.before(node.children).remove
         end
 
-        css('pre > code').each do |node|
-          node.parent['data-language'] = node['class'][/language-(\w+)/, 1] if node['class']
-          node.parent['data-language'] ||= 'javascript'
-          node.parent.content = node.parent.content
-        end
-
-        # Fix links to the method reference
-        css('a').each do |node|
-          node['href'] = node['href'].sub('4x/api', 'index')
+        css('*').each do |node|
+          node.attributes.each_key do |name|
+            node.remove_attribute(name) if name.start_with?('data-astro') || name == 'class' || name == 'style'
+          end
         end
 
         doc
