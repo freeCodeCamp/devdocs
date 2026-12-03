@@ -1,54 +1,43 @@
 module Docs
   class Threejs
     class EntriesFilter < Docs::EntriesFilter
+      PAGES = { 'global' => 'Global', 'TSL' => 'TSL' }
+
       def get_name
-        # Try to get name from the title first
-        if title = at_css('.lesson-title h1')&.content
-          title
-        else
-          # Fallback to path-based name for API docs
-          slug.split('/').last.gsub('.html', '').titleize
-        end
+        PAGES[slug] || at_css('h1').content.strip
       end
 
+      # Grouped by the directory of the source file, e.g. src/math/Vector3.js
+      # is "Math" and examples/jsm/loaders/GLTFLoader.js is "Addons: Loaders".
       def get_type
-        if slug.start_with?('api/en/')
-          # For API documentation, use the section as type
-          # e.g. "api/en/animation/AnimationAction" -> "Animation"
-          path_parts = slug.split('/')
-          if path_parts.length >= 3
-            path_parts[2].titleize
-          else
-            'API'
-          end
-        elsif slug.start_with?('manual/en/')
-          # For manual pages, get the section from the path
-          # e.g. "manual/en/introduction/Creating-a-scene" -> "Introduction"
-          path_parts = slug.split('/')
-          if path_parts.length >= 3
-            path_parts[2].titleize
-          else
-            'Manual'
-          end
+        return PAGES[slug] if PAGES[slug]
+
+        source = at_css('a[href*="github.com/mrdoob/three.js/blob/"]')&.content.to_s
+        if source =~ %r{\Aexamples/jsm/([^/]+)/}
+          "Addons: #{$1.titleize}"
+        elsif source =~ %r{\Asrc/([^/]+)/}
+          $1 == 'nodes' ? 'Nodes' : $1.titleize
         else
           'Other'
         end
       end
 
       def additional_entries
-        entries = []
-        
-        # Get all methods and properties from h3 headings
-        css('h3').each do |node|
-          name = node.content.strip
-          # Skip if it's a constructor or doesn't have an ID
-          next if name == get_name || !node['id']
-          
-          entries << [name, node['id'], get_type]
-        end
+        css('h3.name[id]').each_with_object [] do |node, entries|
+          id = node['id']
+          next if id == name # the constructor
 
-        entries
+          member = node.at_css('a')&.content&.strip || id
+          if id.start_with?('event:')
+            entries << ["#{name}: #{member} (event)", id]
+          elsif PAGES[slug]
+            entries << [member, id]
+          else
+            suffix = node['class'].include?('name-method') ? '()' : ''
+            entries << ["#{name}.#{member}#{suffix}", id]
+          end
+        end
       end
     end
   end
-end 
+end
