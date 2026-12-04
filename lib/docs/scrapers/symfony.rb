@@ -3,8 +3,6 @@ module Docs
     self.name = 'Symfony'
     self.slug = 'symfony'
     self.type = 'laravel'
-    self.root_path = 'namespaces.html'
-    self.initial_paths = %w(classes.html)
     self.links = {
       home: 'https://symfony.com/',
       code: 'https://github.com/symfony/symfony'
@@ -12,6 +10,9 @@ module Docs
 
     html_filters.push 'symfony/entries', 'symfony/clean_html'
 
+    # API documentation (api.symfony.com, no longer online)
+    self.root_path = 'namespaces.html'
+    self.initial_paths = %w(classes.html)
     options[:skip] = %w(
       panel.html
       namespaces.html
@@ -22,9 +23,31 @@ module Docs
       Symfony.html)
 
     options[:attribution] = <<-HTML
-      &copy; 2004&ndash;2017 Fabien Potencier<br>
+      &copy; 2004&ndash;2026 Fabien Potencier<br>
       Licensed under the MIT License.
     HTML
+
+    version '8.2' do
+      self.type = 'simple'
+      self.release = '8.2.0'
+      # The current version is only served at /doc/current/
+      self.base_url = 'https://symfony.com/doc/current/'
+      self.root_path = 'reference/index.html'
+      self.initial_paths = %w(setup.html page_creation.html best_practices.html components/index.html)
+      html_filters.replace 'symfony/entries', 'symfony/entries_guide'
+      html_filters.replace 'symfony/clean_html', 'symfony/clean_html_guide'
+
+      options[:skip] = []
+      options[:only_patterns] = [/\.html\z/]
+      options[:skip_patterns] = [%r{\A(contributing|create_framework|_images)/}]
+      options[:fix_urls] = ->(url) do
+        url.sub(%r{\Ahttps://symfony\.com/doc/8\.2/}, 'https://symfony.com/doc/current/')
+      end
+      options[:attribution] = <<-HTML
+        &copy; 2004&ndash;2026 Fabien Potencier<br>
+        Licensed under the Creative Commons Attribution-ShareAlike 3.0 Unported License.
+      HTML
+    end
 
     version '4.1' do
       self.release = '4.1.7'
