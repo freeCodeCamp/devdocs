@@ -20,7 +20,7 @@ module Docs
     HTML
 
     version '2.0' do
-      self.release = '2.0.0-beta.5'
+      self.release = '2.0.0-beta.6'
       self.base_url = "https://leafletjs.com/reference.html"
     end
 
