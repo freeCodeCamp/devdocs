@@ -35,10 +35,34 @@ module Docs
       Licensed under the Creative Commons Attribution License 4.0.
     HTML
 
+    # These former docs pages are still published but no longer linked from
+    # the sidebar. Keep their search entries pointing to the replacement docs.
+    MOVED_DOCS = {
+      'loaders/css-loader' => 'css-loader',
+      'loaders/exports-loader' => 'exports-loader',
+      'loaders/expose-loader' => 'expose-loader',
+      'loaders/html-loader' => 'html-loader',
+      'loaders/imports-loader' => 'imports-loader',
+      'loaders/remark-loader' => 'remark-loader',
+      'loaders/style-loader' => 'style-loader',
+      'plugins/compression-webpack-plugin' => 'CompressionWebpackPlugin',
+      'plugins/copy-webpack-plugin' => 'CopyWebpackPlugin',
+      'plugins/css-minimizer-webpack-plugin' => 'CssMinimizerWebpackPlugin',
+      'plugins/eslint-webpack-plugin' => 'EslintWebpackPlugin',
+      'plugins/html-minimizer-webpack-plugin' => 'HtmlMinimizerWebpackPlugin',
+      'plugins/html-webpack-plugin' => 'HtmlWebpackPlugin',
+      'plugins/image-minimizer-webpack-plugin' => 'ImageMinimizerWebpackPlugin',
+      'plugins/json-minimizer-webpack-plugin' => 'JsonMinimizerWebpackPlugin',
+      'plugins/mini-css-extract-plugin' => 'MiniCssExtractPlugin',
+      'plugins/stylelint-webpack-plugin' => 'StylelintWebpackPlugin',
+      'plugins/terser-webpack-plugin' => 'TerserWebpackPlugin'
+    }.freeze
+
     version '5' do
       self.release = '5.113.0'
       self.base_url = 'https://webpack.js.org/'
       # The sidebar links to pages that are not linked from the document body.
+      self.initial_paths += MOVED_DOCS.keys
       options[:container] = 'div:has(> #main-content)'
       options[:skip_patterns] = [%r{/printable\z}]
     end
@@ -71,6 +95,35 @@ module Docs
 
     def get_latest_version(opts)
       get_npm_version('webpack', opts)
+    end
+
+    private
+
+    def parse(response)
+      html, title = super
+      return [html, title] unless self.class.version == '5'
+
+      path = URL.parse(response.url).path.delete_prefix('/').delete_suffix('/')
+      name = MOVED_DOCS[path]
+      refresh = html.at_css('meta[http-equiv="refresh"]')
+      target = refresh && refresh['content'].to_s[/\A0;\s*url=(.+)\z/i, 1]
+      return [html, title] unless name && target
+      return [html, title] unless %r{\A/(?!/)|\Ahttps://}.match?(target)
+
+      page = Nokogiri::HTML::Builder.new do |builder|
+        builder.div do
+          builder.main(id: 'main-content') do
+            builder.div(class: 'markdown') do
+              builder.h1 name
+              builder.p do
+                builder.text 'This documentation has moved. '
+                builder.a 'Open the current documentation', href: target
+              end
+            end
+          end
+        end
+      end
+      [Parser.new(page.to_html).html, name]
     end
   end
 end
