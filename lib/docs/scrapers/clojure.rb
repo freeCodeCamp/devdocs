@@ -17,9 +17,14 @@ module Docs
       Licensed under the Eclipse Public License 1.0.
     HTML
 
-    version '1.11' do
-      self.release = '1.11'
+    version '1.12' do
+      self.release = '1.12.4'
       self.base_url = 'https://clojure.github.io/clojure/'
+    end
+
+    version '1.11' do
+      self.release = '1.11.4'
+      self.base_url = "https://clojure.github.io/clojure/branch-clojure-#{self.release}/"
     end
 
     version '1.10' do
