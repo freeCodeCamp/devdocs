@@ -3,31 +3,23 @@
 module Docs
   class Cypress
     class EntriesFilter < Docs::EntriesFilter
-      SECTIONS = %w[
-        commands
-        core-concepts
-        cypress-api
-        events
-        getting-started
-        guides
-        overview
-        plugins
-        references
-        utilities
-      ].freeze
+      TYPES = {
+        'commands' => 'Commands',
+        'cypress-api' => 'Cypress API',
+        'node-events' => 'Node Events',
+        'utilities' => 'Utilities'
+      }.freeze
 
       def get_name
-        at_css('h1.main-content-title').content.strip
+        at_css('h1').content.strip
       end
 
       def get_type
-        path = context[:url].path
+        TYPES[slug.split('/').first]
+      end
 
-        SECTIONS.each do |section|
-          if path.match?("/#{section}/")
-            return section.split('-').map(&:capitalize).join(' ')
-          end
-        end
+      def include_default_entry?
+        !root_page?
       end
     end
   end
