@@ -377,8 +377,9 @@ export class DB {
         return;
       }
 
+      const hasPageStore = db.objectStoreNames.contains(doc.slug);
       const txn = this.idbTransaction(db, {
-        stores: ["docs", doc.slug],
+        stores: hasPageStore ? ["docs", doc.slug] : ["docs"],
         mode: "readwrite",
         ignoreError: false,
       });
@@ -403,8 +404,10 @@ export class DB {
       let store = txn.objectStore("docs");
       store.delete(doc.slug);
 
-      store = txn.objectStore(doc.slug);
-      store.clear();
+      if (hasPageStore) {
+        store = txn.objectStore(doc.slug);
+        store.clear();
+      }
     });
   }
 
