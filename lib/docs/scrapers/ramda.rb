@@ -10,12 +10,12 @@ module Docs
 
     options[:title] = 'Ramda'
     options[:attribution] = <<-HTML
-      &copy; 2013&ndash;2025 Scott Sauyet and Michael Hurley<br>
+      &copy; 2013&ndash;2026 Scott Sauyet and Michael Hurley<br>
       Licensed under the MIT License.
     HTML
 
     version do
-      self.release = '0.31.3'
+      self.release = '0.32.0'
       self.base_url = "https://ramdajs.com/#{release}/docs/"
     end
 
