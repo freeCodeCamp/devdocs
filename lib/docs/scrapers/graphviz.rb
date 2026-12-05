@@ -27,13 +27,13 @@ module Docs
     #options[:rate_limit] = 100
 
     options[:attribution] = <<-HTML
-      &copy; 2025 The Graphviz Authors<br>
+      &copy; 2026 The Graphviz Authors<br>
       Licensed under the Eclipse Public License 1.0.
     HTML
 
     html_filters.push 'graphviz/entries', 'graphviz/clean_html'
 
-    self.release = '14.01'
+    self.release = '16.1.2'
     self.base_url = 'https://www.graphviz.org/'
     self.root_path = 'documentation/'
     options[:only_patterns] = [
@@ -46,6 +46,12 @@ module Docs
       'docs/outputs/cmap/' => 'docs/outputs/imap/',
       'doc/info/output.html' => 'docs/outputs/',
     }
+
+    # Some pages (e.g. layout engines) are only linked from the navigation
+    def initial_paths
+      xml = Request.run('https://www.graphviz.org/sitemap.xml').body
+      xml.scan(%r{<loc>https://(?:www\.)?graphviz\.org/((?:docs|doc|documentation)/[^<]*)</loc>}).flatten.uniq
+    end
 
     def get_latest_version(opts)
       tags = get_gitlab_tags('gitlab.com', 'graphviz', 'graphviz', opts)
