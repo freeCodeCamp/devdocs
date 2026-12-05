@@ -20,6 +20,38 @@ module Docs
       We are not affiliated with, endorsed or sponsored by Chef Inc.
     HTML
 
+    version '19' do
+      self.release = '19.5.25'
+
+      options[:container] = '.off-canvas-wrapper'
+
+      options[:skip] = [
+        '/automate/api/',
+        '/habitat/supervisor_api/',
+        '/habitat/builder_api/'
+      ]
+      options[:skip_patterns] = [
+        /release_notes/,
+        /feedback/,
+        # Only the latest version of each product; "latest" aliases duplicate it
+        %r{\A/client/(?!19/)\d+/},
+        %r{\A/inspec/(5|6|7\.[0-2])[./]},
+        %r{\A/habitat/(1\.|2\.0)},
+        %r{\A/workstation/(25|26|26\.[01])/},
+        %r{\A/(client|inspec|habitat|workstation|360)/latest/},
+        %r{\A/360/},
+        %r{\A/resources/}
+      ]
+
+      # Pages are linked both with and without a trailing slash
+      options[:fix_urls] = ->(url) do
+        url = url.sub(%r{(?<!:)//+}, '/')
+        url.sub(%r{\A(https://docs\.chef\.io/(?:[^#?]*/)?[^/#?.]+)(?=\z|#)}, '\\1/')
+      end
+
+      html_filters.push 'chef/entries', 'chef/clean_html'
+    end
+
     version '18' do
       self.release = '18.0.15'
 
