@@ -2,52 +2,40 @@ module Docs
   class Phaser
     class CleanHtmlFilter < Filter
       def call
-        title = at_css('h1')
-
-        if root_page?
-          @doc = at_css('#docs-index')
-
-          # Remove first paragraph (old doc details)
-          at_css('table').remove
-
-          title.content = 'Phaser'
-        else
-          @doc = at_css('#docs')
-
-          # Remove useless markup
-          css('section > article').each do |node|
-            node.parent.replace(node.children)
-          end
-
-          css('dt > h4').each do |node|
-            dt = node.parent
-            dd = dt.next_element
-            dt.before(node).remove
-            dd.before(dd.children).remove
-          end
-
-          css('> div', '> section').each do |node|
-            node.before(node.children).remove
-          end
-
-          css('h3.subsection-title').each do |node|
-            node.name = 'h2'
-          end
-
-          css('h4.name').each do |node|
-            node.name = 'h3'
-          end
+        @doc = at_css('article .theme-doc-markdown')
+        css('header h1').each do |node|
+          node.parent.replace(node)
         end
 
-        doc.child.before(title)
+        at_css('h1').content = 'Phaser' if root_page?
 
-        # Clean code blocks
-        css('pre > code').each do |node|
-          node.before(node.children).remove
+        css('footer', 'aside', '.theme-doc-version-badge', '.theme-doc-toc-mobile', '.hash-link', 'button', 'svg').remove
+
+        css('.theme-admonition').each do |node|
+          heading = node.at_css('[class*="admonitionHeading"]')
+          danger = node['class'].include?('warning') || node['class'].include?('danger') || node['class'].include?('caution')
+          heading&.remove
+          content = node.at_css('[class*="admonitionContent"]')
+          node.inner_html = content.inner_html if content
+          node['class'] = danger ? 'note note-warning' : 'note'
         end
 
         css('pre').each do |node|
-          node['data-language'] = 'javascript'
+          lines = node.css('.token-line')
+          node.content = lines.empty? ? node.content : lines.map(&:content).join("\n")
+          lang = node['class'].to_s[/language-(\w+)/, 1]
+          node.remove_attribute('style')
+          node.remove_attribute('tabindex')
+          node['data-language'] = %w(ts typescript js javascript tsx jsx).include?(lang) ? 'javascript' : (lang == 'bash' || lang == 'sh' ? 'bash' : lang)
+          block = node.ancestors('.theme-code-block').first
+          block.replace(node) if block
+        end
+
+        css('*').each do |node|
+          node.remove_attribute('style')
+          node.remove_attribute('target')
+          node.remove_attribute('rel')
+          node.remove_attribute('class') unless node['class'].to_s.start_with?('note')
         end
 
         doc

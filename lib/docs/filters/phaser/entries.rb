@@ -1,61 +1,67 @@
 module Docs
   class Phaser
     class EntriesFilter < Docs::EntriesFilter
-      REPLACE_TYPES = {
-        'gameobjects' => 'Game Objects',
-        'geom'        => 'Geometry',
-        'tilemap'     => 'Tilemaps',
-        'net'         => 'Network',
-        'tween'       => 'Tweens',
-        'pixi'        => 'PIXI'
-      }
+      LIST_KINDS = { 'function' => 'functions', 'constant' => 'constants', 'event' => 'events', 'typedef' => 'type definitions' }
+      FULL_NAME = /\APhaser(\.[\w$]+)*\z/
 
-      TYPE_GROUPS = {
-        'Core' => ['loader']
-      }
-
-      def get_name
-        name = at_css('.title-frame h1').content
-        name.remove! %r{\A\w+: }
-        name.remove! 'Phaser.'
-        name.remove! 'PIXI.'
-        name
+      def kind
+        slug.split('/').first
       end
 
-      def get_type
-        src = at_css('.container-overview .details > .tag-source > a')
-
-        if src
-          src = src.content.split('/').first
-
-          TYPE_GROUPS.each_pair do |replacement, types|
-            types.each do |t|
-              return replacement if src == t
-            end
+      # e.g. "Phaser.GameObjects.Sprite"
+      def full_name
+        @full_name ||= begin
+          description = at_css('#phaser-full-name')&.[]('data-name').to_s.remove(/\A-\s*/).strip
+          heading = at_css('h1')&.content.to_s.remove("​").strip
+          if description.match?(FULL_NAME) && !LIST_KINDS[kind]
+            description
+          elsif heading.match?(FULL_NAME)
+            heading
+          else
+            "Phaser.#{heading}"
           end
-
-          return REPLACE_TYPES[src] || src.capitalize
         end
+      end
 
-        'Global'
+      def short_name
+        full_name.remove(/\APhaser\./)
+      end
+
+      def get_name
+        LIST_KINDS[kind] ? "#{short_name} (#{LIST_KINDS[kind]})" : short_name
+      end
+
+      # e.g. "GameObjects" for Phaser.GameObjects.Sprite
+      def get_type
+        parts = full_name.split('.')
+        parts[1] || 'Phaser'
+      end
+
+      def include_default_entry?
+        !root_page?
       end
 
       def additional_entries
-        return [] if self.name == 'KeyCode'
-        entries = []
+        return [] if root_page?
 
-        %w(members methods).each do |type|
-          css("##{type} h4.name").each do |node|
-            sig = node.at_css('.type-signature')
-            next if node.parent.parent.at_css('.inherited-from') || (sig && sig.content.include?('internal'))
-            sep = sig && sig.content.include?('static') ? '.' : '#'
-            function = node['id'].remove(/\A\./)
-            name = "#{self.name}#{sep}#{function}#{'()' if type == 'methods'}"
-            entries << [name, node['id']]
+        if LIST_KINDS[kind]
+          suffix = kind == 'function' ? '()' : ''
+          css('h2[id], h3[id]').map do |node|
+            ["#{short_name}.#{node.content.remove("​").strip}#{suffix}", node['id']]
+          end.uniq(&:first)
+        else
+          section = nil
+          css('h2[id], h3[id]').each_with_object [] do |node, entries|
+            text = node.content.remove("​").strip
+            if node.name == 'h2'
+              section = node['id']
+            elsif section == 'public-methods'
+              entries << ["#{short_name}##{text}()", node['id']]
+            elsif %w(public-members static-members).include?(section)
+              entries << ["#{short_name}##{text}", node['id']]
+            end
           end
         end
-
-        entries
       end
     end
   end
