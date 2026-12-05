@@ -1,40 +1,44 @@
 module Docs
   class Puppeteer
     class EntriesFilter < Docs::EntriesFilter
-      # The entire reference is one big page, so get_name and get_type are not necessary
+      KINDS = {
+        'interface' => 'Interfaces',
+        'type' => 'Types',
+        'function' => 'Functions',
+        'variable' => 'Variables',
+        'enum' => 'Enums',
+        'namespace' => 'Namespaces'
+      }
 
-      def additional_entries
-        entries = []
+      # e.g. "Page class", "Page.goto() method", "Cookie interface"
+      def heading
+        @heading ||= at_css('h1').content.strip
+      end
 
-        css('h3').each do |node|
-          name = node.content.split(': ').last
+      def kind
+        heading[/ (\w+)\z/, 1]
+      end
 
-          # Find all sub-items (all h4's between the current h3 and the next)
-          current = node.next
-          while !current.nil? && current.name != 'h3'
-            if current.name == 'h4'
-              current_name = current.content
+      def get_name
+        return heading unless slug.start_with?('api/')
+        heading.sub(/ \w+\z/, '')
+      end
 
-              # Prepend events with the class name
-              if current_name.start_with?('event: ')
-                current_name = "#{name} event: #{current_name[/'(.*)'/, 1]}"
-              end
+      def get_type
+        return 'Guides' if slug.start_with?('guides/')
 
-              # Remove arguments from functions
-              if current_name.include?('(')
-                current_name = current_name.split('(')[0] + '()'
-              end
-
-              entries << [current_name, current['id'], name]
-            end
-
-            current = current.next
-          end
-
-          entries << [name, node['id'], name]
+        case kind
+        when 'class' then name
+        when 'method', 'property', 'event', 'constructor'
+          # e.g. "Page" for Page.goto()
+          name.split('.').first
+        else
+          KINDS[kind] || 'Other'
         end
+      end
 
-        entries
+      def include_default_entry?
+        !root_page?
       end
     end
   end
