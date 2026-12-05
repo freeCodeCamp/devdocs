@@ -1,8 +1,8 @@
 module Docs
   class Jasmine < UrlScraper
     self.type = 'jasmine'
-    self.release = '4.0.0'
-    self.base_url = 'https://jasmine.github.io/api/4.0/'
+    self.release = '7.0.2'
+    self.base_url = 'https://jasmine.github.io/api/7.0/'
     self.root_path = 'index.html'
     self.links = {
       home: 'https://jasmine.github.io/',
