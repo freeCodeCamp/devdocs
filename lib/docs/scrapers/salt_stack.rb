@@ -2,7 +2,7 @@ module Docs
   class SaltStack < UrlScraper
     self.type = 'simple'
     self.slug = 'saltstack'
-    self.release = '3003'
+    self.release = '3008.6'
     self.base_url = 'https://docs.saltproject.io/en/latest/'
     self.root_path = 'ref/index.html'
     self.links = {
@@ -13,10 +13,10 @@ module Docs
     html_filters.push 'salt_stack/clean_html', 'salt_stack/entries'
 
     options[:only_patterns] = [/all\//]
-    options[:container] = '.body-content > .section'
+    options[:container] = 'article.bd-article'
 
     options[:attribution] = <<-HTML
-      &copy; 2021 SaltStack.<br>
+      &copy; 2011&ndash;2026 VMware, Inc. and the Salt Project contributors.<br>
       Licensed under the Apache License, Version 2.0.
     HTML
 
