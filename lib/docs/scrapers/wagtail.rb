@@ -26,7 +26,7 @@ module Docs
 
     # updating release and base_url for different versions
     version do
-      self.release = '4.1.1'
+      self.release = '8.1'
       self.base_url = 'https://docs.wagtail.org/en/stable/'
     end
 
