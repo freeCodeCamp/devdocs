@@ -31,32 +31,35 @@ module Docs
     class EntriesFilter < Docs::EntriesFilter
       def additional_entries
         entries = []
-        type = ""
-        css("h2, h3, h4").each do |node|
+        section = 'General Usage'
+        schema = nil
+
+        css('h2, h3, h4').each do |node|
+          title = node.text.remove("\u200B").strip
+          name = title.sub(/ - .*\z/, '').sub(/\(.*\)\z/, '').strip
+          id = node['id']
+
           case node.name
-          when "h2"
-            type = node.text
-          when "h3", "h4"
-            name = node.text.sub(/^ */, '').sub(/^await /, '').sub(/\(.*\)$/, '').strip()
-            if !node.text.include?("(") &&
-                !["override", "version", "any.ruleset - aliases: $", "Template syntax"].include?(name) &&
-                !["Extensions", "Errors"].include?(type)
-              type = node.text.sub(/^ */, '').sub(/^await /, '').sub(/\(.*\)$/, '').strip()
-              if type == "any.type"
-                type = "any"
-              elsif type == "function - inherits from object"
-                type = "function"
-              end
-            else
-              if ["Extensions", "Errors"].include?(type)
-                name = "#{type.downcase()} - #{name}"
-              end
-              id = node.children[0].attributes["id"].value
-              entries << [name, id, type]
+          when 'h2'
+            section = title
+            schema = nil
+          when 'h3'
+            next if %w(Installation Introduction General\ Usage).include?(title)
+            following = node.at_xpath('following::*[self::h3 or self::h4][1]')&.text.to_s.strip
+            schema = section == 'General Usage' && name.match?(/\A[a-z]+\z/) && following.start_with?("#{name}.") ? name : nil
+            entries << [name, id, schema || section]
+          when 'h4'
+            if section == 'Errors'
+              entries << [name, id, 'Errors']
+            elsif schema && name.start_with?("#{schema}.")
+              entries << [name, id, schema]
+            elsif section == 'Extensions'
+              entries << [name, id, 'Extensions']
             end
           end
         end
-        return entries
+
+        entries
       end
     end
   end
