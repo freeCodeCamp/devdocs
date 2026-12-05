@@ -27,6 +27,28 @@ module Docs
       url
     end
 
+    version '22' do
+      self.release = '22.1.0'
+      self.base_url = 'https://sinonjs.org/'
+      self.root_path = 'getting-started'
+
+      html_filters.replace 'sinon/clean_html', 'sinon/clean_html_vitepress'
+      html_filters.replace 'sinon/entries', 'sinon/entries_vitepress'
+
+      options[:container] = '.vp-doc'
+      options[:title] = false
+      options[:only_patterns] = [%r{\A(getting-started|concepts|guides)}]
+      options[:skip_patterns] = [/\.md\z/]
+      # Concept index pages redirect to a trailing slash
+      options[:fix_urls] = ->(url) do
+        url.sub(%r{\A(https://sinonjs\.org/(?:concepts/[\w-]+|guides/how-to))(?=\z|#)}, '\\1/')
+      end
+      options[:attribution] = <<-HTML
+        &copy; 2010&ndash;2026 Christian Johansen<br>
+        Licensed under the BSD License.
+      HTML
+    end
+
     RELEASE_MAPPINGS = {
       '15' => '15.0.1',
       '14' => '14.0.2',
@@ -50,6 +72,21 @@ module Docs
         self.release = release
         self.base_url = "https://sinonjs.org/releases/v#{ver}/"
       end
+    end
+
+    # The API pages are only linked from the sidebar of each concept, outside .vp-doc
+    def initial_paths
+      return super unless self.class.version == '22'
+
+      html = Request.run(root_url.to_s).body
+      concepts = Nokogiri::HTML(html).css('a[href^="/concepts/"]').map { |link| link['href'] }.uniq
+      paths = concepts.flat_map do |path|
+        page = Request.run(URI.join(root_url.to_s, path).to_s).body
+        Nokogiri::HTML(page).css('aside a[href^="/"], nav a[href^="/"]').map { |link| link['href'] }
+      end
+      (concepts + paths)
+        .map { |path| path.delete_prefix('/').sub(%r{\A(concepts/[\w-]+|guides/how-to)\z}, '\\1/') }
+        .uniq.grep(%r{\A(getting-started|concepts|guides)})
     end
 
     def get_latest_version(opts)
