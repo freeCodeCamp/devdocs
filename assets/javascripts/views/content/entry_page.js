@@ -52,6 +52,28 @@ export class EntryPage extends View {
   init() {
     this.cacheMap = {};
     this.cacheStack = [];
+    // "toggle" doesn't bubble, and cached pages come back as new elements, so
+    // the table's state is caught on the way down instead.
+    this.el.addEventListener(
+      "toggle",
+      (event) => this.onTocToggle(event),
+      true,
+    );
+  }
+
+  /**
+   * Remembers whether the table of contents was folded, for the next page.
+   *
+   * @param {Event} event
+   */
+  onTocToggle(event) {
+    const toc = /** @type {HTMLElement} */ (event.target);
+    if (toc.matches?.("._page-toc")) {
+      app.settings.set(
+        "tocCollapsed",
+        !(/** @type {HTMLDetailsElement} */ (toc).open),
+      );
+    }
   }
 
   /** Also abandons any page still loading. */
@@ -92,6 +114,14 @@ export class EntryPage extends View {
       if (!fromCache) {
         this.addCopyButtons();
         this.addToc();
+      } else {
+        // The cached copy keeps the state the table had then.
+        const toc = /** @type {HTMLDetailsElement | null} */ (
+          this.find("._page-toc")
+        );
+        if (toc) {
+          toc.open = !app.settings.get("tocCollapsed");
+        }
       }
     });
 
@@ -158,13 +188,15 @@ export class EntryPage extends View {
       return { level: heading.level, text: heading.text, id };
     });
 
+    const html = tocHtml(items, !!app.settings.get("tocCollapsed"));
+
     // After the page's title, so that it still comes first on narrow screens
     // where the table spans the width of the page.
     const title = this.find("h1");
     if (title) {
-      title.insertAdjacentHTML("afterend", tocHtml(items));
+      title.insertAdjacentHTML("afterend", html);
     } else {
-      this.el.insertAdjacentHTML("afterbegin", tocHtml(items));
+      this.el.insertAdjacentHTML("afterbegin", html);
     }
   }
 

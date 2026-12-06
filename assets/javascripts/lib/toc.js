@@ -76,9 +76,10 @@ export function tocId(text, taken) {
 /**
  * @param {(TocHeading & { id: string })[]} headings As picked by
  *   `selectTocHeadings`, each with the id its link points to.
+ * @param {boolean} [collapsed] Whether the table starts out folded away.
  * @returns {string} The table's HTML, or `""` when there is nothing to list.
  */
-export function tocHtml(headings) {
+export function tocHtml(headings, collapsed = false) {
   if (headings.length === 0) {
     return "";
   }
@@ -91,10 +92,13 @@ export function tocHtml(headings) {
       `${$.escape(heading.text)}</a></li>`,
   );
 
+  // A <details>, so that the table folds away without any script; the page
+  // remembers whether it was folded (see EntryPage).
   return (
-    '<nav class="_toc _page-toc" aria-labelledby="_page-toc-title">' +
+    `<details class="_toc _page-toc"${collapsed ? "" : " open"}>` +
     // Not a heading: docs style their own headings, and this isn't a section.
-    '<div class="_toc-title" id="_page-toc-title">Table of Contents</div>' +
-    `<ul class="_toc-list">${items.join("")}</ul></nav>`
+    '<summary class="_toc-title">Table of Contents</summary>' +
+    '<nav aria-label="Table of Contents">' +
+    `<ul class="_toc-list">${items.join("")}</ul></nav></details>`
   );
 }

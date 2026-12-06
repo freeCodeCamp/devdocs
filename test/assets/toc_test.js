@@ -101,7 +101,10 @@ test("renders a link per heading, nesting the lower level", () => {
     { level: 3, text: "Usage", id: "usage" },
     { level: 4, text: "Options", id: "usage-options" },
   ]);
-  assert.match(html, /^<nav class="_toc _page-toc"/);
+  assert.match(
+    html,
+    /^<details class="_toc _page-toc" open><summary class="_toc-title">/,
+  );
   assert.match(
     html,
     /<li class="_toc-item"><a href="#usage" class="_toc-link">Usage<\/a><\/li>/,
@@ -119,4 +122,9 @@ test("escapes heading text and ids", () => {
   assert.ok(!html.includes("<img"));
   assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
   assert.match(html, /href="#a%22b%20c"/);
+});
+
+test("starts folded when the table was collapsed", () => {
+  const html = tocHtml([{ level: 2, text: "Usage", id: "usage" }], true);
+  assert.match(html, /^<details class="_toc _page-toc"><summary/);
 });
