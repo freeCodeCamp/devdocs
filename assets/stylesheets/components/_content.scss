@@ -218,6 +218,26 @@
 
 ._toc-link { @extend %internal-link; }
 
+._toc-sub { padding-left: 1em; }
+
+// The table at the top of a doc page can be long: its list scrolls on its
+// own rather than pushing the page down. The title folds it away.
+._page-toc {
+  > summary {
+    cursor: pointer;
+    user-select: none;
+  }
+
+  &:not([open]) > summary { margin-bottom: 0; }
+
+  ._toc-list {
+    max-height: 50vh;
+    overflow-y: auto;
+  }
+
+  ._toc-hidden & { display: none; }
+}
+
 //
 // Static page
 //

@@ -44,6 +44,8 @@ import { $ } from "../lib/util.js";
  * @property {StoredFlag} arrowScroll
  * @property {StoredFlag} noAutofocus
  * @property {StoredFlag} autoInstall
+ * @property {StoredFlag} tocCollapsed Whether the table of contents on long
+ *   pages is folded away.
  * @property {number} dark Legacy; replaced by `theme`.
  * @property {string} docs The enabled slugs, separated by `/`.
  * @property {string} tips The tips already shown, separated by `/`.
@@ -81,6 +83,7 @@ export class Settings {
     "baseFont",
     "monoFont",
     "customCss",
+    "tocCollapsed",
   ];
 
   static INTERNAL_KEYS = ["count", "schema", "version", "news"];
@@ -92,6 +95,7 @@ export class Settings {
     "_sidebar-hidden",
     "_native-scrollbars",
     "_text-justify-hyphenate",
+    "_toc-hidden",
   ];
 
   /** @type {Record<string, string | number | boolean>} */
@@ -109,6 +113,7 @@ export class Settings {
     noDocSpecificIcon: false,
     autoLatestVersion: false,
     listPageSize: config.max_results,
+    tocCollapsed: false,
   };
 
   /** Opens the store and starts following the system colour scheme. */
