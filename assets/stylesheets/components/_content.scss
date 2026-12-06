@@ -218,6 +218,17 @@
 
 ._toc-link { @extend %internal-link; }
 
+._toc-sub { padding-left: 1em; }
+
+// The table at the top of a doc page can be long: it scrolls on its own
+// rather than pushing the page down.
+._page-toc {
+  max-height: 50vh;
+  overflow-y: auto;
+
+  ._toc-hidden & { display: none; }
+}
+
 //
 // Static page
 //

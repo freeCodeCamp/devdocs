@@ -92,6 +92,7 @@ export class Settings {
     "_sidebar-hidden",
     "_native-scrollbars",
     "_text-justify-hyphenate",
+    "_toc-hidden",
   ];
 
   /** @type {Record<string, string | number | boolean>} */

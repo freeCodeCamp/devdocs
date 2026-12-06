@@ -3,6 +3,7 @@
 import { app } from "../../app/app.js";
 import { config } from "../../app/config.js";
 import { setFaviconForDoc } from "../../lib/favicon.js";
+import { selectTocHeadings, tocHtml, tocId } from "../../lib/toc.js";
 import { $ } from "../../lib/util.js";
 import { Notice } from "../misc/notice.js";
 import { BasePage } from "../pages/base.js";
@@ -90,6 +91,7 @@ export class EntryPage extends View {
       this.subview.render(content, fromCache);
       if (!fromCache) {
         this.addCopyButtons();
+        this.addToc();
       }
     });
 
@@ -115,6 +117,90 @@ export class EntryPage extends View {
     for (var el of this.findAllByTag("pre")) {
       el.appendChild(this.copyButton.cloneNode(true));
     }
+  }
+
+  /**
+   * Lists the page's sections at its top when it has enough of them. Headings
+   * without an anchor get one, so that every entry can be linked to.
+   */
+  addToc() {
+    const headings = [];
+    for (const el of this.findAll("h2, h3, h4, h5, h6")) {
+      // Notes, warnings and tables have headings of their own that aren't
+      // sections of the page (PostgreSQL's "Note" and "Caution", for one).
+      if (
+        /** @type {HTMLElement} */ (el).hidden ||
+        el.closest("._toc, blockquote, aside, table")
+      ) {
+        continue;
+      }
+      // Some docs keep a permalink sign at the end of the heading.
+      const text = el.textContent
+        .replace(/\s+/g, " ")
+        .trim()
+        .replace(/\s+¶$/, "");
+      if (text) {
+        headings.push({ level: Number(el.tagName[1]), text, el });
+      }
+    }
+
+    const picked = selectTocHeadings(headings);
+    if (picked.length === 0) {
+      return;
+    }
+
+    const taken = new Set(Array.from(this.findAll("[id]"), (el) => el.id));
+    const items = picked.map((heading) => {
+      let id = this.headingAnchor(heading.el);
+      if (!id) {
+        id = heading.el.id = tocId(heading.text, taken);
+      }
+      return { level: heading.level, text: heading.text, id };
+    });
+
+    // After the page's title, so that it still comes first on narrow screens
+    // where the table spans the width of the page.
+    const title = this.find("h1");
+    if (title) {
+      title.insertAdjacentHTML("afterend", tocHtml(items));
+    } else {
+      this.el.insertAdjacentHTML("afterbegin", tocHtml(items));
+    }
+  }
+
+  /**
+   * Docs mark a section in different ways: an id on the heading, an empty
+   * anchor inside it or just before it, or an id on the section it opens.
+   *
+   * @param {Element} heading
+   * @returns {string} The id that brings the heading into view, or `""`.
+   */
+  headingAnchor(heading) {
+    if (heading.id) {
+      return heading.id;
+    }
+
+    const inner = heading.querySelector(":scope > a[id], :scope > [id]:empty");
+    if (inner) {
+      return inner.id;
+    }
+
+    const previous = heading.previousElementSibling;
+    if (previous?.id && previous.matches(":empty")) {
+      return previous.id;
+    }
+
+    const parent = heading.parentElement;
+    if (
+      parent &&
+      parent !== this.el &&
+      parent.id &&
+      parent.querySelector("h1, h2, h3, h4, h5, h6") === heading
+    ) {
+      return parent.id;
+    }
+
+    return "";
   }
 
   /** Loads the MathML stylesheet, for browsers that don't render it natively. */
