@@ -29,6 +29,13 @@ module Docs
       Laravel is a trademark of Taylor Otwell.
     HTML
 
+    # Fix duplicated `/` since the api doc is using relative path
+    options[:fix_urls] = ->(url) do
+      if url.start_with?('https://api.laravel.com')
+        url.gsub(%r{(?<!:)//+}, '/')
+      end
+    end
+
     def initial_urls
       if self.class.version.to_i < 6
         return [
