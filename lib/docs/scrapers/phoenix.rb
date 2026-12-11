@@ -13,6 +13,7 @@ module Docs
     self.base_urls = %w(
       https://phoenix.hexdocs.pm/
       https://ecto.hexdocs.pm/
+      https://ecto-sql.hexdocs.pm/
       https://phoenix-html.hexdocs.pm/
       https://phoenix-live-view.hexdocs.pm/
       https://phoenix-pubsub.hexdocs.pm/
@@ -23,6 +24,7 @@ module Docs
       %w(
         https://phoenix.hexdocs.pm/overview.html
         https://ecto.hexdocs.pm/Ecto.html
+        https://ecto-sql.hexdocs.pm/Ecto.Migration.html
         https://phoenix-html.hexdocs.pm/Phoenix.HTML.html
         https://phoenix-live-view.hexdocs.pm/welcome.html
         https://phoenix-pubsub.hexdocs.pm/Phoenix.PubSub.html
@@ -41,7 +43,9 @@ module Docs
     options[:skip_patterns] = [%r{(\A|/)js/}]
 
     options[:attribution] = -> (filter) {
-      if filter.slug.start_with?('ecto')
+      if filter.base_url.host == 'ecto-sql.hexdocs.pm'
+        'Ecto SQL contributors<br>Licensed under the Apache License, Version 2.0.'
+      elsif filter.slug.start_with?('ecto')
         <<-HTML
           &copy; 2013 Plataformatec<br>
           &copy; 2020 Dashbit<br>
