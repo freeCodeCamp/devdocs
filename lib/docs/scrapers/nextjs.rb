@@ -3,7 +3,7 @@ module Docs
         self.name = 'Next.js'
         self.slug = 'nextjs'
         self.type = 'simple'
-        self.release = '16.4.6'
+        self.release = '16.5.1'
         self.base_url = 'https://nextjs.org/docs'
         self.initial_paths = %w(reference/)
         self.links = {
