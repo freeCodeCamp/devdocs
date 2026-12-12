@@ -152,10 +152,7 @@ class DocsCLI < Thor
     docs = find_docs(names)
     assert_docs(docs)
     docs.each do |doc|
-      target_path = File.join(baseline_path, doc.path)
-      FileUtils.rm_rf(target_path)
-      download_doc(doc, target_path)
-      puts "#{doc.name}#{" #{doc.version}" if doc.version.present?} saved to #{target_path}"
+      save_baseline(doc)
     end
   rescue Docs::DocNotFound => error
     handle_doc_not_found_error(error)
@@ -170,6 +167,34 @@ class DocsCLI < Thor
     exit 1 unless ok
   rescue Docs::DocNotFound => error
     handle_doc_not_found_error(error)
+  end
+
+  desc 'update <doc> <doc@version>... [--rclone] [--threshold=5]', 'Generate documentations afresh and compare them with their published builds'
+  long_desc <<~TEXT
+    For each documentation: downloads the published build (docs:baseline), generates and packages the
+    documentation without reusing cached responses (docs:generate --force --package --fresh), and
+    compares both builds (docs:compare). Exits with an error if a generation or comparison fails.
+    Committing and uploading are left to you.
+  TEXT
+  option :rclone, type: :boolean
+  option :threshold, type: :numeric, default: 5, desc: 'Maximum drop (in %) of entries or pages before failing'
+  option :verbose, type: :boolean
+  option :debug, type: :boolean
+  def update(*names)
+    docs = find_docs(names)
+    assert_docs(docs)
+    Docs.rescue_errors = true
+    Docs.install_report :store if options[:verbose]
+    Docs.install_report :scraper if options[:debug]
+    Docs.install_report :progress_bar, :doc, :image, :requester if $stdout.tty?
+
+    ok = docs.map { |doc| update_doc(doc) }.all?
+    generate_manifest
+    exit 1 unless ok
+  rescue Docs::DocNotFound => error
+    handle_doc_not_found_error(error)
+  ensure
+    Docs.rescue_errors = false
   end
 
   desc 'package <doc> <doc@version>...', 'Create documentation packages'
@@ -471,6 +496,30 @@ class DocsCLI < Thor
 
   def extract_doc(tar_gz_path, target_path)
     Docs::Archive.unpack(tar_gz_path, target_path)
+  end
+
+  def save_baseline(doc)
+    target_path = File.join(baseline_path, doc.path)
+    FileUtils.rm_rf(target_path)
+    download_doc(doc, target_path)
+    puts "#{doc.name}#{" #{doc.version}" if doc.version.present?} saved to #{target_path}"
+  end
+
+  def update_doc(doc)
+    puts "==> #{doc.name}#{" #{doc.version}" if doc.version.present?}"
+    published = begin
+      save_baseline(doc)
+      true
+    rescue StandardError => error
+      # A version that hasn't been published yet has nothing to compare with.
+      puts "No published build to compare with (#{error.message.lines.first.strip})"
+      false
+    end
+
+    Docs::ResponseCache.for(doc.slug).clear if doc < Docs::UrlScraper
+    return false unless generate_doc(doc, package: true)
+    puts
+    published ? compare_doc(doc) : true
   end
 
   def baseline_path

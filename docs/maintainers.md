@@ -31,6 +31,8 @@ A scraper can silently break when the upstream markup changes: the generation su
 4. Generate and package: `thor docs:generate jquery_core --force --package --fresh` (`--fresh` fetches the pages again rather than reusing the responses cached by an earlier run). `thor docs:upload` needs the package; `thor docs:package jquery_core` creates it afterwards.
 5. Compare: `thor docs:compare jquery_core`. It prints the number of entries, types and pages before and after, how many pages have changed content, the type counts that changed, and the entries and pages that were added or removed. It fails if entries, types or pages drop by more than 5% (`--threshold`) or if a type disappears.
 
+   `thor docs:update --rclone jquery_core` does steps 2, 4 and 5 in one go, after the bump. A version that hasn't been published yet is generated without a comparison.
+
    Also investigate if many entries are renamed. Growth is usually fine (new APIs), but check that new entries are real and not navigation/boilerplate. Spot-check a few pages in the app (`rackup`) for rendering issues.
 
 6. If the diff is explained by upstream changes, commit with `thor docs:commit <doc>`; otherwise fix the scraper/filters and go back to step 4.
