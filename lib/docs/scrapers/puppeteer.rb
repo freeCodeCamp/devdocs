@@ -1,7 +1,7 @@
 module Docs
   class Puppeteer < UrlScraper
     self.type = 'simple'
-    self.release = '26.0.0'
+    self.release = '26.1.0'
     self.base_url = 'https://pptr.dev/'
     self.root_path = 'api'
     self.links = {
