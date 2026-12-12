@@ -125,12 +125,12 @@ done
 ### Ruby / Minitest
 
 ```sh
-git clone https://github.com/minitest/minitest
+git clone --branch "v$RELEASE" --depth 1 https://github.com/minitest/minitest
 cd minitest/
 echo -e "source 'https://rubygems.org'\n\ngem 'hoe'\ngem 'rdoc', '< 7'" > Gemfile
 bundle install
 bundle exec rake docs
-cp -r docs $DEVDOCS/docs/minitest
+cp -r doc "$DEVDOCS/docs/minitest"
 ```
 
 ### Ruby / Rack

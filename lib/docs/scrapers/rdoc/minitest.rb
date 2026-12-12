@@ -3,7 +3,7 @@ module Docs
 
     self.name = 'Ruby / Minitest'
     self.slug = 'minitest'
-    self.release = '6.0.1'
+    self.release = '6.1.0'
     self.links = {
       home: 'https://minite.st',
       code: 'https://github.com/minitest/minitest'
