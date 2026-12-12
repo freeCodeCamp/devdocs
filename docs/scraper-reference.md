@@ -216,7 +216,7 @@ It is useful to preserve whitespaces of code segments within non-pre blocks, bec
 
 `UrlScraper` stores every response it fetches in `tmp/cache/[slug]` and serves subsequent runs from there. Tweaking filters and running `thor docs:generate` again is therefore fast and doesn't put any load on the source site. (`FileScraper` doesn't need a cache, as it already reads from the local filesystem.)
 
-The cache never expires. Run `thor docs:clean` to empty it, which is required to pick up changes made to the source site. Only successful responses are stored, so timeouts, 404s and server errors are requested anew on the next run.
+The cache never expires: `thor docs:generate` says when it reuses cached responses and since when they were fetched. Pass `--fresh` to fetch a doc's pages again, which is required to pick up changes made to the source site; `thor docs:clean` empties the caches of all scrapers. Only successful responses are stored, so timeouts, 404s and server errors are requested anew on the next run.
 
 Each response is stored in its own file, named after a hash of the request — changing a scraper's `params` or `headers` invalidates its cache. The files are JSON, in the entry schema of the [HTTP Archive (HAR) format](http://www.softwareishard.com/blog/har-12-spec/), so that it's easy to see what a scraper got back:
 

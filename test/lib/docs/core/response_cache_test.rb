@@ -118,6 +118,42 @@ class DocsResponseCacheTest < Minitest::Spec
     end
   end
 
+  describe "#size" do
+    it "counts the stored responses" do
+      assert_equal 0, cache.size
+      cache.set request, response
+      assert_equal 1, cache.size
+    end
+  end
+
+  describe "#fetched_since" do
+    it "returns nil when nothing is stored" do
+      assert_nil cache.fetched_since
+    end
+
+    it "returns when the oldest response was stored" do
+      cache.set request, response
+      File.utime Time.at(0), Time.at(0), cache.path_for(request)
+      assert_equal Time.at(0), cache.fetched_since
+    end
+  end
+
+  describe "#clear" do
+    it "deletes the stored responses" do
+      cache.set request, response
+      cache.clear
+      assert_nil cache.get(request)
+      assert_equal 0, cache.size
+    end
+
+    it "stores responses again afterwards" do
+      cache.set request, response
+      cache.clear
+      cache.set request, response
+      assert_equal 1, cache.size
+    end
+  end
+
   describe ".clean" do
     before do
       @cache_path = Docs.cache_path

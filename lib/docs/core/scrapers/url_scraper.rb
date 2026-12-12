@@ -45,7 +45,7 @@ module Docs
     end
 
     def response_cache
-      @response_cache ||= ResponseCache.new(File.join(Docs.cache_path, self.class.slug))
+      @response_cache ||= ResponseCache.for(self.class.slug)
     end
 
     def process_response?(response)

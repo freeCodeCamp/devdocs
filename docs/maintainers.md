@@ -28,7 +28,7 @@ A scraper can silently break when the upstream markup changes: the generation su
 1. Find outdated docs: `thor docs:outdated [doc]...` (or the latest [versions report](https://github.com/freeCodeCamp/devdocs/issues?q=Documentation+versions+report+is%3Aissue+author%3Adevdocs-bot+sort%3Acreated-desc)). Note that the command takes scraper names (`jquery_core`), not slugs (`jquery`).
 2. Download the published build into `tmp/baseline/<path>` (this leaves `public/docs` untouched): `thor docs:baseline --rclone jquery_core`.
 3. Bump `self.release` (and check attribution, icons and links, see [CONTRIBUTING.md](../.github/CONTRIBUTING.md#updating-existing-documentations)).
-4. Generate and package: `thor docs:generate jquery_core --force --package` (`thor docs:upload` needs the package; `thor docs:package jquery_core` creates it afterwards).
+4. Generate and package: `thor docs:generate jquery_core --force --package --fresh` (`--fresh` fetches the pages again rather than reusing the responses cached by an earlier run). `thor docs:upload` needs the package; `thor docs:package jquery_core` creates it afterwards.
 5. Compare: `thor docs:compare jquery_core`. It prints the number of entries, types and pages before and after, how many pages have changed content, the type counts that changed, and the entries and pages that were added or removed. It fails if entries, types or pages drop by more than 5% (`--threshold`) or if a type disappears.
 
    Also investigate if many entries are renamed. Growth is usually fine (new APIs), but check that new entries are real and not navigation/boilerplate. Spot-check a few pages in the app (`rackup`) for rendering issues.

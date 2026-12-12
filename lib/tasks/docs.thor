@@ -68,12 +68,13 @@ class DocsCLI < Thor
     handle_doc_not_found_error(error)
   end
 
-  desc 'generate (<doc> | <doc@version>) [--verbose] [--debug] [--force] [--package]', 'Generate a documentation'
+  desc 'generate (<doc> | <doc@version>) [--verbose] [--debug] [--force] [--package] [--fresh]', 'Generate a documentation'
   option :all, type: :boolean
   option :verbose, type: :boolean
   option :debug, type: :boolean
   option :force, type: :boolean
   option :package, type: :boolean
+  option :fresh, type: :boolean, desc: 'Fetch every page again instead of reusing the responses cached by an earlier run'
   option :jobs, type: :numeric, default: 1, aliases: '-j', desc: 'Number of processes used to parse the pages (file scrapers only)'
   def generate(name)
     Docs.rescue_errors = true
@@ -401,6 +402,8 @@ class DocsCLI < Thor
   end
 
   def generate_doc(doc, package: nil)
+    prepare_response_cache(doc) if doc < Docs::UrlScraper
+
     if Docs.generate(doc)
       package_doc(doc) if package
       puts 'Done'
@@ -408,6 +411,17 @@ class DocsCLI < Thor
     else
       puts "Failed!#{' (try running with --debug for more information)' unless options[:debug]}"
       false
+    end
+  end
+
+  # The cached responses never expire: reusing them is quick when working on
+  # a scraper, but regenerating a doc for a new release needs fresh pages.
+  def prepare_response_cache(doc)
+    cache = Docs::ResponseCache.for(doc.slug)
+    if options[:fresh]
+      cache.clear
+    elsif (size = cache.size) > 0
+      puts "Reusing #{size} cached responses fetched since #{cache.fetched_since.strftime('%Y-%m-%d %H:%M')} (pass --fresh to fetch them again)"
     end
   end
 
