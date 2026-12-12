@@ -21,7 +21,7 @@ module Docs
     html_filters.push 'svelte/entries', 'svelte/clean_html'
 
     version do
-      self.release = '5.59.2'
+      self.release = '5.60.2'
     end
 
     version '4' do
