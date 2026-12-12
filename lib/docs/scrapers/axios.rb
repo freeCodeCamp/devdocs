@@ -2,15 +2,18 @@ module Docs
   class Axios < UrlScraper
     self.type = 'simple'
     self.links = {
-      home: 'hthttps://axios-http.com/',
+      home: 'https://axios.rest/',
       code: 'https://github.com/axios/axios'
     }
-    self.release = '1.15.0'
-    self.base_url = "https://axios-http.com/docs/"
-    self.initial_paths = %w(index intro)
-    options[:skip] = %w(sponsor)
+    self.release = '1.22.0'
+    self.base_url = 'https://axios.rest/pages/'
+    self.root_path = 'getting-started/first-steps'
 
     html_filters.push 'axios/entries', 'axios/clean_html'
+
+    options[:container] = '.vp-doc'
+    options[:only_patterns] = [%r{\A(getting-started|advanced|misc)/}]
+    options[:skip] = %w(misc/sponsors misc/partners)
 
     # https://github.com/axios/axios-docs/blob/master/LICENSE
     options[:attribution] = <<-HTML
@@ -24,8 +27,12 @@ module Docs
 
     private
 
-    def process_response?(response)
-      true
+    # The pages only link to each other through the sidebar, which is outside
+    # of the content.
+    def initial_paths
+      html = Request.run(root_url.to_s).body
+      sidebar = Nokogiri::HTML(html).at_css('.VPSidebar')
+      sidebar.css('a[href^="/pages/"]').map { |a| a['href'].delete_prefix('/pages/') }.uniq - [self.class.root_path]
     end
   end
 end
