@@ -44,7 +44,11 @@ module Docs
 
     options[:attribution] = -> (filter) {
       if filter.base_url.host == 'ecto-sql.hexdocs.pm'
-        'Ecto SQL contributors<br>Licensed under the Apache License, Version 2.0.'
+        <<-HTML
+          &copy; 2012 Plataformatec<br>
+          &copy; 2020 Dashbit<br>
+          Licensed under the Apache License, Version 2.0.
+        HTML
       elsif filter.slug.start_with?('ecto')
         <<-HTML
           &copy; 2013 Plataformatec<br>

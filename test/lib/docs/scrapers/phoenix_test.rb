@@ -33,7 +33,7 @@ class PhoenixScraperTest < Minitest::Test
     entries = page.fetch(:entries).map { |entry| [entry.name, entry.path] }
     assert_includes entries, ['Ecto.Migration', 'ecto.migration']
     assert_includes entries, ['Ecto.Migration.create (2)', 'ecto.migration#create/2']
-    assert_includes page.fetch(:output), 'Ecto SQL contributors'
+    assert_includes page.fetch(:output), '2012 Plataformatec'
   ensure
     Typhoeus::Expectation.clear
   end
