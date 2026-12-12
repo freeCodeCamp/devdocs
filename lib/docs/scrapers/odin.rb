@@ -4,7 +4,7 @@ module Docs
       self.name = 'Odin'
       self.slug = 'odin'
       self.type = 'odin'
-      self.release = '2026-11a'
+      self.release = '2026-12'
       self.base_urls = [ 
         'https://odin-lang.org/',
         'https://pkg.odin-lang.org/'
