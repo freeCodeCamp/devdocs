@@ -45,6 +45,18 @@ module Docs
       def get_type
         TYPE_BY_DIR[slug.split('/').first]
       end
+
+      def additional_entries
+        return [] unless slug.start_with?('module/')
+
+        css('dt.sig-object.cmake[id]').filter_map do |node|
+          kind, name = node['id'].split(':', 2)
+          next if name.blank?
+
+          name += '()' if kind == 'command'
+          [name, node['id']]
+        end
+      end
     end
   end
 end
