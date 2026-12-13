@@ -48,6 +48,7 @@ module Docs
       end
 
       def additional_entries
+        return api_member_entries if context[:api_members] && page_path.start_with?('api/')
         return [] unless page_path.start_with?('guides/', 'guide/')
 
         css('.prose h2[id]').each_with_object([]) do |node, entries|
@@ -57,6 +58,15 @@ module Docs
       end
 
       private
+
+      # Libraries with options[:api_members] document an object's options and methods as "### `name`" sections.
+      def api_member_entries
+        css('.prose h3[id]').each_with_object([]) do |node, entries|
+          # Inline code is still a styled <span> at this point.
+          code = node.at_css('code, span[class*="rounded"]') or next
+          entries << ["#{name}.#{code.content.strip}", node['id']]
+        end
+      end
 
       def page_path
         @page_path ||= slug.remove(%r{\Aframework/react/})
