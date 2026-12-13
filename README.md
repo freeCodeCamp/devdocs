@@ -137,6 +137,7 @@ thor docs:download  # Download one or more documentations
 thor docs:manifest  # Create the manifest file used by the app
 thor docs:generate  # Generate/scrape a documentation
 thor docs:page      # Generate/scrape a documentation page
+thor docs:icon      # Download a documentation's icon from its website
 thor docs:package   # Package a documentation for use with docs:download
 thor docs:clean     # Delete documentation packages and cached responses
 

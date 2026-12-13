@@ -117,6 +117,22 @@ class DocsCLI < Thor
     Docs.jobs = 1
   end
 
+  desc 'icon <doc> (<website> | --icon <image url>)', "Download a doc's icon from its website"
+  long_desc <<~TEXT
+    Finds the website's icon and writes public/icons/docs/<doc>/16.png, 16@2x.png and SOURCE.
+    PNG and ICO icons are read; if the website only offers an SVG icon, save a PNG of it
+    online and pass its address with --icon.
+
+    Example: thor docs:icon vue https://vuejs.org
+  TEXT
+  option :icon, type: :string, desc: 'Use this image instead of looking one up'
+  def icon(slug, website = nil)
+    Docs::IconFetcher.new.fetch(slug, website, icon_url: options[:icon])
+  rescue Docs::IconFetcher::Error => error
+    puts error.message
+    exit 1
+  end
+
   desc 'manifest', 'Create the manifest'
   def manifest
     generate_manifest
