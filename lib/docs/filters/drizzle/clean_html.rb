@@ -19,7 +19,8 @@ module Docs
         doc.prepend_child("<h1>#{CGI.escape_html(nav_label)}</h1>") if nav_label && !at_css('h1')
 
         css('.autolink-header', '.btn-container', '.button-wrap', '.expand-button-wrap',
-            '.sub-on-newsletter', '.youtube-cards__wrap', '.flex-container', 'svg', 'rem', 'rem025').remove
+            '.sub-on-newsletter', '.youtube-cards__wrap', '.flex-container', 'svg', 'rem', 'rem025',
+            'agent-setup-prompt button').remove
 
         css('h2, h3, h4').each do |node|
           node.remove if ['---', 'Video Showcase', 'What’s next?'].include?(node.content.strip)

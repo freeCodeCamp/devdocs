@@ -3,7 +3,7 @@ module Docs
     self.name = 'Drizzle ORM'
     self.slug = 'drizzle'
     self.type = 'simple'
-    self.release = '1.0.0-rc.4'
+    self.release = '1.0.0-rc.6'
     self.root_path = 'overview'
     self.links = {
       home: 'https://orm.drizzle.team/',
@@ -17,7 +17,7 @@ module Docs
 
     options[:attribution] = <<-HTML
       &copy; Drizzle Team<br>
-      Licensed under the Apache License, Version 2.0.
+      Licensed under the Creative Commons Attribution 4.0 International License.
     HTML
 
     # The docs have one copy per SQL dialect, PostgreSQL's at the root
