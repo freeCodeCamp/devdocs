@@ -30,14 +30,19 @@ module Docs
       GETTING_STARTED = %w(installation quick-start devtools faq comparison decisions-on-dx typescript graphql react-native)
 
       def get_name
-        return 'API Reference' if page_path == 'reference/index'
+        return "#{react_prefix}API Reference" if page_path == 'reference/index'
+        return "#{react_prefix}#{$1} module" if page_path =~ %r{\Areference/([^/]+)/index\z}
         name = heading_text(at_css('h1'))
         symbol_type ? name.sub(/\s+\S+\z/, '') : name
       end
 
       def get_type
-        return 'API Reference' if page_path == 'reference/index'
+        return 'API Reference' if page_path == 'reference/index' || page_path =~ %r{\Areference/[^/]+/index\z}
         return symbol_type || 'API' if page_path.start_with?('api/')
+        # Libraries with several entry points nest the reference under the module ("reference/index/functions/").
+        if page_path =~ %r{\Areference/(?:[^/]+/)?(functions|classes|interfaces|type-aliases|variables)/}
+          return TYPES_BY_PREFIX["reference/#{$1}/"]
+        end
         TYPES_BY_PREFIX.each { |prefix, type| return type if page_path.start_with?(prefix) }
         GETTING_STARTED.include?(page_path) ? 'Getting Started' : 'Other'
       end
@@ -55,6 +60,11 @@ module Docs
 
       def page_path
         @page_path ||= slug.remove(%r{\Aframework/react/})
+      end
+
+      # Libraries with options[:react_reference] have the React adapter's reference next to the core one.
+      def react_prefix
+        'React ' if context[:react_reference] && slug.start_with?('framework/react/reference/')
       end
 
       def symbol_type
