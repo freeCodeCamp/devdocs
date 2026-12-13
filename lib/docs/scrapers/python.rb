@@ -29,7 +29,7 @@ module Docs
     HTML
 
     version '3.15' do
-      self.release = '3.15.0'
+      self.release = '3.15.3'
       self.base_url = "https://docs.python.org/#{self.version}/"
 
       html_filters.push 'python/entries_v3', 'sphinx/clean_html', 'python/clean_html'

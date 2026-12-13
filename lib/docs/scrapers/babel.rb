@@ -33,8 +33,13 @@ module Docs
       Licensed under the MIT License.
     HTML
 
+    version '8' do
+      self.release = '8.1.4'
+    end
+
     version '7' do
       self.release = '7.21.4'
+      self.base_url = 'https://v7.babeljs.io/docs/'
     end
 
     version '6' do

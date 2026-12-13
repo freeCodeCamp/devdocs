@@ -2,7 +2,7 @@ module Docs
   class Terraform < UrlScraper
     self.name = 'Terraform'
     self.type = 'terraform'
-    self.release = '1.15.8'
+    self.release = '1.17.2'
     self.base_url = 'https://developer.hashicorp.com/terraform/'
     self.root_path = 'docs'
     self.initial_paths = %w(internals)

@@ -2,14 +2,20 @@ module Docs
   class SpringBoot
     class CleanHtmlFilter < Filter
       def call
-        at_css('#content').prepend_child(at_css('h1'))
-        @doc = at_css('#content')
+        css('a.anchor', '.toc', 'nav', 'script', 'button').remove
 
         css('pre').each do |node|
-          language =  node.children.first['data-lang']  if node.children.first.name == 'code'
-          node['data-language'] = language
+          code = node.at_css('code')
+          node['data-language'] = code['data-lang'] if code && code['data-lang']
+          node.content = node.content
+          node.remove_attribute('class')
         end
-      
+
+        # Antora wraps every block in a couple of divs
+        css('.listingblock', '.content', '.paragraph', '.sectionbody').each do |node|
+          node.before(node.children).remove
+        end
+
         doc
       end
     end

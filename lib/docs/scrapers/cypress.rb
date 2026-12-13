@@ -3,35 +3,31 @@
 module Docs
   class Cypress < UrlScraper
     self.name = 'Cypress'
-    self.type = 'cypress'
-    self.release = '9.4.1'
-    self.base_url = 'https://docs.cypress.io'
-    self.root_path = '/api/table-of-contents.html'
+    self.type = 'simple'
+    self.release = '16.5.0'
+    self.base_url = 'https://docs.cypress.io/api/'
+    self.root_path = 'table-of-contents'
     self.links = {
       home: 'https://www.cypress.io/',
-      code: 'https://github.com/cypress-io/cypress',
+      code: 'https://github.com/cypress-io/cypress'
     }
 
     html_filters.push 'cypress/entries', 'cypress/clean_html'
 
-    options[:container] = 'article'
+    options[:container] = 'article .theme-doc-markdown'
     options[:max_image_size] = 300_000
-    options[:include_default_entry] = true
-
-    options[:skip_patterns] = [
-      /examples\//,
-      /guides/
-    ]
-
-    options[:skip_link] = ->(link) {
-      href = link.attr(:href)
-      href.nil? ? true : EntriesFilter::SECTIONS.none? { |section| href.match?("/#{section}/") }
-    }
+    options[:only_patterns] = [%r{\A(commands|cypress-api|node-events|utilities)/}]
 
     options[:attribution] = <<-HTML
-      &copy; 2017 Cypress.io<br>
+      &copy; 2017&ndash;2026 Cypress.io<br>
       Licensed under the MIT License.
     HTML
+
+    # Most pages are only linked from the sidebar
+    def initial_paths
+      xml = Request.run('https://docs.cypress.io/sitemap.xml').body
+      xml.scan(%r{<loc>https://docs\.cypress\.io/api/([^<]+)</loc>}).flatten.uniq
+    end
 
     def get_latest_version(opts)
       get_latest_github_release('cypress-io', 'cypress', opts)

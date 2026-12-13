@@ -2,7 +2,7 @@ module Docs
   class Http < Mdn
     include MultipleBaseUrls
 
-    # release = '2026-06-21'
+    # release = '2026-11-29'
     self.name = 'HTTP'
     self.base_urls = [
       'https://developer.mozilla.org/en-US/docs/Web/HTTP',

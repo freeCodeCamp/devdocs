@@ -1,6 +1,6 @@
 module Docs
   class Css < MdnGit
-    # release = '2026-09-14'
+    # release = '2026-12-02'
     self.name = 'CSS'
     self.base_url = 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference'
     self.content_path = 'web/css/reference'

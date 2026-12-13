@@ -3,12 +3,12 @@ module Docs
     self.name = 'Eigen3'
     self.type = 'eigen3'
     self.slug = 'eigen3'
-    self.base_url = 'https://eigen.tuxfamily.org/dox/'
+    self.base_url = 'https://libeigen.gitlab.io/eigen/docs-5.0/'
     self.root_path = 'index.html'
     self.initial_paths = [
-      "modules.html"
+      "topics.html"
     ]
-    self.release = '3.4.0'
+    self.release = '5.0.1'
 
     self.links = {
       home: 'https://eigen.tuxfamily.org',

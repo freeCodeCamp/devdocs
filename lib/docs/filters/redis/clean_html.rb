@@ -11,9 +11,23 @@ module Docs
             # binding.pry
           end
         else
-          title = at_css('h1')
-          title.after("<pre>#{title.content.strip}</pre>")
-          title.content = title.content.split(' ').first
+          # The syntax comes as text, as a railroad diagram and as client API
+          # methods; only the text is kept.
+          if syntax = at_css('#syntax-tabs')
+            syntax.replace(syntax.at_css('pre.command-syntax') || '')
+          end
+
+          # Examples are given for every client library; keep redis-cli.
+          css('.codetabs .panel-hidden', '.codetabs-header').remove
+
+          # Other tabs (e.g. RESP2 / RESP3 replies) are shown one after another
+          css('.generic-tabs').each do |tabs|
+            labels = tabs.css('.tab-label').map { |label| label.content.strip }
+            tabs.css('.tab-content').each_with_index do |panel, index|
+              panel.before("<h4>#{labels[index]}</h4>") if labels[index]
+            end
+            tabs.css('.tab-nav').remove
+          end
         end
 
         css('nav', 'aside', '.page-feedback', '.anchor-link').remove

@@ -1,8 +1,6 @@
 module Docs
   class Sqlite
     class EntriesFilter < Docs::EntriesFilter
-      ADDITIONAL_ENTRIES = {}
-
       def get_name
         name = context[:html_title]
         name.remove! 'SQLite Query Language: '
@@ -54,22 +52,30 @@ module Docs
 
       IGNORE_ADDITIONAL_ENTRIES_SLUGS = %w(testing uri getthecode whentouse compile)
 
+      # The anchors within the pages are listed on keyword_index.html. It is
+      # fetched up front: the pages aren't processed in a fixed order, and
+      # the ones handled before the index would otherwise get no entries.
       def additional_entries
-        if subpath == 'keyword_index.html'
-          css('li a[href*="#"]').each do |node|
+        self.class.keyword_index(base_url)[slug] || []
+      end
+
+      def self.keyword_index(base_url)
+        @keyword_index ||= begin
+          html = Request.run(File.join(base_url.to_s, 'keyword_index.html')).body
+          entries = {}
+          Nokogiri::HTML(html).css('li a[href*="#"]').each do |node|
             slug, id = node['href'].split('#')
+            slug = slug.remove(/\.html\z/)
             name = node.content.strip
             next if name.start_with?('-') || IGNORE_ADDITIONAL_ENTRIES_SLUGS.include?(slug)
             name.remove! %r{\Athe }
             name.remove! %r{ SQL function\z}
             name = 'ORDER BY' if name == 'order by'
             name.sub!(/\A([a-z])([a-z]+) /) { "#{$1.upcase}#{$2} " }
-            ADDITIONAL_ENTRIES[slug] ||= []
-            ADDITIONAL_ENTRIES[slug] << [name, id]
+            (entries[slug] ||= []) << [name, id]
           end
+          entries
         end
-
-        ADDITIONAL_ENTRIES[slug] || []
       end
 
       def include_default_entry?

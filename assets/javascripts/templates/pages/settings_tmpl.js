@@ -75,6 +75,11 @@ export const settingsPage = (settings) => `\
         settings["_text-justify-hyphenate"] ? " checked" : ""
       }>Enable justified layout and automatic hyphenation
     </label>
+    <label class="_settings-label">
+      <input type="checkbox" form="settings" name="layout" value="_toc-hidden"${
+        settings["_toc-hidden"] ? " checked" : ""
+      }>Hide the table of contents on long pages
+    </label>
     <label class="_settings-label _hide-on-mobile">
       <input type="checkbox" form="settings" name="layout" value="_sidebar-hidden"${
         settings["_sidebar-hidden"] ? " checked" : ""

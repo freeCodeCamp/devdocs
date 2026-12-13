@@ -68,17 +68,25 @@ module Docs
     ]
 
     options[:attribution] = <<-HTML
-      &copy; 2005&ndash;2020 The GNOME Project<br>
+      &copy; 2005&ndash;2026 The GNOME Project<br>
       Licensed under the GNU Lesser General Public License version 2.1 or later.
     HTML
 
-    version '4.0' do
-      self.release = '4.0.0'
-      self.base_url = "https://developer-old.gnome.org/gtk4/#{self.version}/"
+    # Since GTK 4.0 the reference is generated with gi-docgen
+    version '4' do
+      self.release = '4.24.2'
+      self.base_url = 'https://docs.gtk.org/gtk4/'
+      self.root_path = 'index.html'
 
+      html_filters.replace 'gtk/entries', 'gtk/entries_docgen'
+      html_filters.replace 'gtk/clean_html', 'gtk/clean_html_docgen'
+
+      options[:container] = 'section#main'
       options[:root_title] = 'GTK 4 Reference Manual'
-      options[:skip] = GTK4_SKIP
-      options[:skip_patterns] = GTK4_SKIP_PATTERNS
+      options[:title] = false
+      options[:skip] = %w()
+      options[:skip_patterns] = [/\A(classes_hierarchy|search)/]
+      options[:only_patterns] = [/\A[\w.-]+\.html\z/]
     end
 
     version '3.24' do

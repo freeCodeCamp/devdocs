@@ -2,7 +2,7 @@ module Docs
   class TanstackRouter < Tanstack
     self.name = 'TanStack Router'
     self.slug = 'tanstack_router'
-    self.release = '1.170.41'
+    self.release = '1.171.0'
     self.base_url = 'https://tanstack.com/router/latest/docs/'
     self.root_path = 'overview'
     self.links = {

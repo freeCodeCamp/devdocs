@@ -30,6 +30,34 @@ module Docs
       Licensed under the MIT License.
     HTML
 
+    version '3' do
+      self.release = '3.6.2'
+      self.base_urls = ['https://docs.meteor.com/']
+      self.root_path = 'api/'
+      self.initial_paths = %w(api/meteor.html)
+
+      html_filters.replace 'meteor/entries', 'meteor/entries_vitepress'
+      html_filters.replace 'meteor/clean_html', 'meteor/clean_html_vitepress'
+
+      options[:container] = '.vp-doc'
+      options[:skip] = []
+      options[:skip_patterns] = []
+      options[:fix_urls] = nil
+      options[:only_patterns] = [%r{\A(api|packages|cli)/}]
+      options[:attribution] = <<-HTML
+        &copy; 2011&ndash;2026 Meteor Software Ltd.<br>
+        Licensed under the MIT License.
+      HTML
+    end
+
+    # Most pages are only linked from the sidebar
+    def initial_paths
+      return super unless self.class.version == '3'
+
+      xml = Request.run('https://docs.meteor.com/sitemap.xml').body
+      xml.scan(%r{<loc>https://(?:v3-)?docs\.meteor\.com/((?:api|packages|cli)/[^<]*)</loc>}).flatten.uniq
+    end
+
     version '1.5' do
       self.release = '1.5.2'
       self.base_urls = ['https://docs.meteor.com/', 'https://guide.meteor.com/', 'http://blazejs.org/']

@@ -5,6 +5,8 @@ module Docs
     class EntriesFilter < Docs::EntriesFilter
       def get_name
         name = at_css('h1').content.strip
+        # The heading's bookmark popout ("Stay organized with collections …")
+        name.remove! %r{\s+Stay organized with collections.*}m
         name.remove! 'class '
         name.remove! 'struct '
         name.remove! 'Module: '

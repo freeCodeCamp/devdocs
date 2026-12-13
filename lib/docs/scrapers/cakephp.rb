@@ -17,6 +17,15 @@ module Docs
       We are not endorsed by or affiliated with CakePHP.
     HTML
 
+    version '5.4' do
+      self.release = '5.4.5'
+      self.base_url = "https://api.cakephp.org/#{self.version}/"
+
+      html_filters.push 'cakephp/clean_html_39_plus', 'cakephp/entries_39_plus'
+
+      options[:container] = '.page-container'
+    end
+
     version '4.4' do
       self.release = '4.4.6'
       self.base_url = "https://api.cakephp.org/#{self.version}/"

@@ -50,7 +50,7 @@ module Docs
     # ── Versions ──────────────────────────────────────────────────────
 
     version '2' do
-      self.release = '2.9.6'
+      self.release = '2.9.8'
     end
 
     version '1' do

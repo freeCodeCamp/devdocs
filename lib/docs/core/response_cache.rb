@@ -32,10 +32,31 @@ module Docs
       end
     end
 
+    # The cache of the scraper with the given slug.
+    def self.for(slug)
+      new File.join(Docs.cache_path, slug)
+    end
+
     attr_reader :path
 
     def initialize(path)
       @path = path
+    end
+
+    # The number of stored responses.
+    def size
+      entries.length
+    end
+
+    # When the oldest stored response was fetched, or nil when there is none.
+    def fetched_since
+      entries.map { |file| File.mtime(file) }.min
+    end
+
+    # Deletes every stored response, so that the next run fetches them again.
+    def clear
+      FileUtils.rm_rf path
+      @prepared = false
     end
 
     # Returns the response stored for the given request, or nil.
@@ -67,6 +88,10 @@ module Docs
     end
 
     private
+
+    def entries
+      Dir[File.join(path, "*#{EXTENSION}")]
+    end
 
     # Responses that aren't plain successes are left out, so that transient
     # failures don't stick around forever.
@@ -142,10 +167,16 @@ module Docs
       content['encoding'] == 'base64' ? Base64.strict_decode64(text) : text.b
     end
 
+    # Header values come off the wire as binary too, and some aren't ASCII
+    # (developer.wordpress.org sends "x-olaf: ⛄"), which JSON can't encode.
     def name_value_pairs(hash)
       (hash || {}).flat_map do |name, value|
-        Array(value).map { |value| { 'name' => name.to_s, 'value' => value.to_s } }
+        Array(value).map { |value| { 'name' => text(name), 'value' => text(value) } }
       end
+    end
+
+    def text(value)
+      value.to_s.dup.force_encoding(Encoding::UTF_8).scrub
     end
 
     def header_hash(pairs)

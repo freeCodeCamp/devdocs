@@ -6,6 +6,11 @@ module Docs
       home: 'https://gcc.gnu.org/fortran/'
     }
 
+    version '16' do
+      self.release = '16.2.0'
+      self.base_url = "https://gcc.gnu.org/onlinedocs/gcc-#{release}/gfortran/"
+    end
+
     version '14' do
       self.release = '14.2.0'
       self.base_url = "https://gcc.gnu.org/onlinedocs/gcc-#{release}/gfortran/"

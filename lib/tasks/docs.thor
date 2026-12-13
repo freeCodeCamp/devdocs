@@ -68,12 +68,13 @@ class DocsCLI < Thor
     handle_doc_not_found_error(error)
   end
 
-  desc 'generate (<doc> | <doc@version>) [--verbose] [--debug] [--force] [--package]', 'Generate a documentation'
+  desc 'generate (<doc> | <doc@version>) [--verbose] [--debug] [--force] [--package] [--fresh]', 'Generate a documentation'
   option :all, type: :boolean
   option :verbose, type: :boolean
   option :debug, type: :boolean
   option :force, type: :boolean
   option :package, type: :boolean
+  option :fresh, type: :boolean, desc: 'Fetch every page again instead of reusing the responses cached by an earlier run'
   option :jobs, type: :numeric, default: 1, aliases: '-j', desc: 'Number of processes used to parse the pages (file scrapers only)'
   def generate(name)
     Docs.rescue_errors = true
@@ -145,6 +146,57 @@ class DocsCLI < Thor
     handle_doc_not_found_error(error)
   end
 
+  desc 'baseline <doc> <doc@version>... [--rclone]', 'Download the published documentations for docs:compare'
+  option :rclone, type: :boolean
+  def baseline(*names)
+    docs = find_docs(names)
+    assert_docs(docs)
+    docs.each do |doc|
+      save_baseline(doc)
+    end
+  rescue Docs::DocNotFound => error
+    handle_doc_not_found_error(error)
+  end
+
+  desc 'compare <doc> <doc@version>... [--threshold=5]', 'Compare generated documentations with their docs:baseline'
+  option :threshold, type: :numeric, default: 5, desc: 'Maximum drop (in %) of entries or pages before failing'
+  def compare(*names)
+    docs = find_docs(names)
+    assert_docs(docs)
+    ok = docs.map { |doc| compare_doc(doc) }.all?
+    exit 1 unless ok
+  rescue Docs::DocNotFound => error
+    handle_doc_not_found_error(error)
+  end
+
+  desc 'update <doc> <doc@version>... [--rclone] [--threshold=5]', 'Generate documentations afresh and compare them with their published builds'
+  long_desc <<~TEXT
+    For each documentation: downloads the published build (docs:baseline), generates and packages the
+    documentation without reusing cached responses (docs:generate --force --package --fresh), and
+    compares both builds (docs:compare). Exits with an error if a generation or comparison fails.
+    Committing and uploading are left to you.
+  TEXT
+  option :rclone, type: :boolean
+  option :threshold, type: :numeric, default: 5, desc: 'Maximum drop (in %) of entries or pages before failing'
+  option :verbose, type: :boolean
+  option :debug, type: :boolean
+  def update(*names)
+    docs = find_docs(names)
+    assert_docs(docs)
+    Docs.rescue_errors = true
+    Docs.install_report :store if options[:verbose]
+    Docs.install_report :scraper if options[:debug]
+    Docs.install_report :progress_bar, :doc, :image, :requester if $stdout.tty?
+
+    ok = docs.map { |doc| update_doc(doc) }.all?
+    generate_manifest
+    exit 1 unless ok
+  rescue Docs::DocNotFound => error
+    handle_doc_not_found_error(error)
+  ensure
+    Docs.rescue_errors = false
+  end
+
   desc 'package <doc> <doc@version>...', 'Create documentation packages'
   def package(*names)
     docs = find_docs(names)
@@ -189,6 +241,8 @@ class DocsCLI < Thor
       end
     end
 
+    failed = []
+
     # Sync files with S3 (used by the web app)
     puts '[S3] Begin syncing.'
     docs.each do |doc|
@@ -204,9 +258,33 @@ class DocsCLI < Thor
         cmd = "rclone sync #{File.join(Docs.store_path, doc.path)} devdocs:devdocs-documents/#{doc.path} --checksum --transfers 32 --checkers 64 --delete-after --progress"
         cmd << ' --dry-run' if options[:dryrun]
       end
-      system(cmd)
+      failed << doc unless system(cmd)
     end
     puts '[S3] Done syncing.'
+
+    # Verify that the synced meta.json matches the local one, reading the
+    # bucket directly rather than through the CDN, which may serve a stale copy
+    unless options[:dryrun]
+      puts '[S3] Verifying meta.json.'
+      (docs - failed).each do |doc|
+        local = File.read(File.join(Docs.store_path, doc.path, 'meta.json'))
+        remote = if options[:rclone]
+          `rclone cat devdocs:devdocs-documents/#{doc.path}/meta.json`
+        else
+          `aws s3 cp s3://devdocs-documents/#{doc.path}/meta.json - --profile devdocs`
+        end
+
+        if $?.success? && JSON.parse(remote) == JSON.parse(local)
+          puts "[S3] #{doc.path}: release #{JSON.parse(remote)['release']} verified."
+        else
+          puts "[S3] ERROR: #{doc.path}/meta.json on S3 does not match the local file."
+          failed << doc
+        end
+      rescue JSON::ParserError
+        puts "[S3] ERROR: #{doc.path}/meta.json on S3 is not valid JSON."
+        failed << doc
+      end
+    end
 
     # Upload packages to downloads.devdocs.io (used by the "thor docs:download" command)
     puts '[S3 bundle] Begin uploading.'
@@ -221,9 +299,21 @@ class DocsCLI < Thor
         cmd = "rclone copy #{File.join(Docs.store_path, filename)} devdocs:devdocs-downloads/ --s3-no-check-bucket"
         cmd << ' --dry-run' if options[:dryrun]
       end
-      system(cmd)
+      failed << doc unless system(cmd)
     end
     puts '[S3 bundle] Done uploading.'
+
+    # The packages are not needed anymore once uploaded
+    unless options[:dryrun]
+      (docs - failed).each do |doc|
+        File.delete(File.join(Docs.store_path, "#{doc.path}.tar.gz"))
+      end
+    end
+
+    if failed.any?
+      puts "ERROR: upload failed for #{failed.uniq.map(&:path).join(', ')} (packages kept)."
+      exit 1
+    end
   end
 
   desc 'commit', '[private]'
@@ -273,8 +363,9 @@ class DocsCLI < Thor
                     File.write(path, file.read)
                   end
                 end
-              rescue Net::OpenTimeout, Net::ReadTimeout => e
-                if attempts <= 3
+              rescue Net::OpenTimeout, Net::ReadTimeout, OpenURI::HTTPError => e
+                server_error = !e.is_a?(OpenURI::HTTPError) || e.io.status[0].start_with?('5')
+                if server_error && attempts <= 3
                   wait_seconds = 2**(attempts - 1)
                   puts "Docs -- Retrying #{json} in #{wait_seconds}s (#{e.class}: #{e.message})"
                   sleep(wait_seconds)
@@ -336,6 +427,8 @@ class DocsCLI < Thor
   end
 
   def generate_doc(doc, package: nil)
+    prepare_response_cache(doc) if doc < Docs::UrlScraper
+
     if Docs.generate(doc)
       package_doc(doc) if package
       puts 'Done'
@@ -343,6 +436,17 @@ class DocsCLI < Thor
     else
       puts "Failed!#{' (try running with --debug for more information)' unless options[:debug]}"
       false
+    end
+  end
+
+  # The cached responses never expire: reusing them is quick when working on
+  # a scraper, but regenerating a doc for a new release needs fresh pages.
+  def prepare_response_cache(doc)
+    cache = Docs::ResponseCache.for(doc.slug)
+    if options[:fresh]
+      cache.clear
+    elsif (size = cache.size) > 0
+      puts "Reusing #{size} cached responses fetched since #{cache.fetched_since.strftime('%Y-%m-%d %H:%M')} (pass --fresh to fetch them again)"
     end
   end
 
@@ -372,9 +476,7 @@ class DocsCLI < Thor
     end.map(&:join)
   end
 
-  def download_doc(doc)
-    target_path = File.join(Docs.store_path, doc.path)
-
+  def download_doc(doc, target_path = File.join(Docs.store_path, doc.path))
     if options[:rclone]
       require 'tmpdir'
       Dir.mktmpdir do |dir|
@@ -394,6 +496,101 @@ class DocsCLI < Thor
 
   def extract_doc(tar_gz_path, target_path)
     Docs::Archive.unpack(tar_gz_path, target_path)
+  end
+
+  def save_baseline(doc)
+    target_path = File.join(baseline_path, doc.path)
+    FileUtils.rm_rf(target_path)
+    download_doc(doc, target_path)
+    puts "#{doc.name}#{" #{doc.version}" if doc.version.present?} saved to #{target_path}"
+  end
+
+  def update_doc(doc)
+    puts "==> #{doc.name}#{" #{doc.version}" if doc.version.present?}"
+    published = begin
+      save_baseline(doc)
+      true
+    rescue StandardError => error
+      # A version that hasn't been published yet has nothing to compare with.
+      puts "No published build to compare with (#{error.message.lines.first.strip})"
+      false
+    end
+
+    Docs::ResponseCache.for(doc.slug).clear if doc < Docs::UrlScraper
+    return false unless generate_doc(doc, package: true)
+    puts
+    published ? compare_doc(doc) : true
+  end
+
+  def baseline_path
+    File.expand_path('../../tmp/baseline', __dir__)
+  end
+
+  def load_doc_build(path)
+    index = JSON.parse(File.read(File.join(path, 'index.json'), encoding: 'UTF-8'))
+    {
+      entries: index['entries'].map { |entry| "#{entry['name']} (#{entry['type']})" },
+      types: index['types'].to_h { |type| [type['name'], type['count']] },
+      pages: JSON.parse(File.read(File.join(path, 'db.json'), encoding: 'UTF-8'))
+    }
+  end
+
+  def compare_doc(doc)
+    old_path = File.join(baseline_path, doc.path)
+    new_path = File.join(Docs.store_path, doc.path)
+    puts "== #{doc.name}#{" #{doc.version}" if doc.version.present?} (#{doc.path})"
+
+    [old_path, new_path].each do |path|
+      next if File.exist?(File.join(path, 'index.json'))
+      puts "ERROR: #{path}/index.json not found (run docs:baseline / docs:generate first)."
+      puts
+      return false
+    end
+
+    old, new = load_doc_build(old_path), load_doc_build(new_path)
+    old_types, new_types = old[:types], new[:types]
+    old_entries, new_entries = old[:entries], new[:entries]
+    old_pages, new_pages = old[:pages].keys, new[:pages].keys
+    warnings = []
+
+    percentage = ->(a, b) { a.zero? ? 0.0 : ((b - a) * 100.0 / a).round(1) }
+    puts format('%-8s %8s %8s %8s', '', 'old', 'new', 'diff %')
+    { entries: [old_entries, new_entries], types: [old_types, new_types], pages: [old_pages, new_pages] }.each do |name, (a, b)|
+      diff = percentage.(a.size, b.size)
+      puts format('%-8s %8d %8d %+8.1f', name, a.size, b.size, diff)
+      warnings << "#{name} dropped by #{-diff}%" if diff < -options[:threshold]
+    end
+
+    changed = (old_pages & new_pages).count { |page| old[:pages][page] != new[:pages][page] }
+    puts "#{changed} of #{(old_pages & new_pages).size} common pages have changed content"
+
+    removed_types = old_types.keys - new_types.keys
+    warnings << "types removed: #{removed_types.join(', ')}" if removed_types.any?
+
+    changed_types = (old_types.keys | new_types.keys).sort.select { |type| old_types[type] != new_types[type] }
+    if changed_types.any?
+      puts "\nType counts changed:"
+      changed_types.each { |type| puts format('  %-40s %5d -> %5d', type, old_types[type].to_i, new_types[type].to_i) }
+    end
+
+    limit = 50
+    { 'Entries' => [old_entries, new_entries], 'Pages' => [old_pages, new_pages] }.each do |name, (a, b)|
+      { 'removed' => ['-', a - b], 'added' => ['+', b - a] }.each do |verb, (sign, list)|
+        next if list.empty?
+        puts "\n#{name} #{verb} (#{list.size}):"
+        list.first(limit).each { |item| puts "  #{sign} #{item}" }
+        puts '  ...' if list.size > limit
+      end
+    end
+
+    puts
+    if warnings.empty?
+      puts 'OK: no large deviations'
+    else
+      warnings.each { |warning| puts "WARNING: #{warning}" }
+    end
+    puts
+    warnings.empty?
   end
 
   def package_doc(doc)

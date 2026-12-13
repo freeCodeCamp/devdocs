@@ -1,11 +1,11 @@
 module Docs
   class Statsmodels < UrlScraper
     self.type = 'sphinx'
-    self.release = '0.9.0'
-    self.base_url = 'http://www.statsmodels.org/stable/'
+    self.release = '0.15.0'
+    self.base_url = 'https://www.statsmodels.org/stable/'
     self.root_path = 'index.html'
     self.links = {
-      home: 'http://www.statsmodels.org/',
+      home: 'https://www.statsmodels.org/',
       code: 'https://github.com/statsmodels/statsmodels/'
     }
 
@@ -15,7 +15,7 @@ module Docs
     options[:skip_patterns] = [/\Arelease/, /\Adev/, /\A_modules/, /\Adatasets/]
 
     options[:attribution] = <<-HTML
-      &copy; 2009&ndash;2012 Statsmodels Developers<br>
+      &copy; 2009&ndash;2026 Statsmodels Developers<br>
       &copy; 2006&ndash;2008 Scipy Developers<br>
       &copy; 2006 Jonathan E. Taylor<br>
       Licensed under the 3-clause BSD License.

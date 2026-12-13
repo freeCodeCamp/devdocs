@@ -35,14 +35,16 @@ module Docs
         css("h2, h3, h4").each do |node|
           case node.name
           when "h2"
-            type = node.text
+            type = node.text.remove("\u200B").strip
           when "h3"
-            name = node.text.sub(/^ */, '').sub(/^await /, '').sub(/\(.*\)$/, '')
-            id = node.children[0].attributes["id"].value
+            name = node.text.remove("\u200B").strip.sub(/^await /, '').sub(/\(.*\)$/, '')
+            id = node['id'] || node.at_css('a[id]')&.[]('id')
+            next unless id && type.present?
             entries << [name, id, type]
           when "h4"
-            name = node.text.sub(/^ */, '').sub(/^await /, '').sub(/\(.*\)$/, '')
-            id = node.children[0].attributes["id"].value
+            name = node.text.remove("\u200B").strip.sub(/^await /, '').sub(/\(.*\)$/, '')
+            id = node['id'] || node.at_css('a[id]')&.[]('id')
+            next unless id && type.present?
             entries << [name, id, type]
           end
         end

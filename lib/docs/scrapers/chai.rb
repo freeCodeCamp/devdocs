@@ -2,7 +2,7 @@ module Docs
   class Chai < UrlScraper
     self.name = 'Chai'
     self.type = 'simple'
-    self.release = '4.3.4'
+    self.release = '6.3.0'
     self.base_url = 'https://www.chaijs.com'
     self.root_path = '/api/'
     self.initial_paths = %w(/guide/installation/)
@@ -20,7 +20,7 @@ module Docs
     options[:skip] = %w(/api/test/ /guide/ /guide/resources/)
 
     options[:attribution] = <<-HTML
-      &copy; 2017 Chai.js Assertion Library<br>
+      &copy; 2011&ndash;2026 Chai.js Assertion Library<br>
       Licensed under the MIT License.
     HTML
 

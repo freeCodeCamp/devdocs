@@ -2,68 +2,28 @@ module Docs
   class Nix
     class CleanHtmlFilter < Filter
       def call
-        if subpath == 'nixpkgs/stable/index.html'
+        if current_url.host == 'nixos.org'
+          # The manual is a flat list of div.page blocks; keep the sections
+          # of the library reference, e.g. "asserts" with lib.asserts.* in it.
           new_root = Nokogiri::XML::Node.new 'div', doc.document
+          doc.css('div.page').each do |page|
+            heading = page.at_css('> .titlepage h2[id^="sec-functions-library-"]')
+            next unless heading
 
-          # lib functions
-          lib_sections = xpath("//*[@id='sec-functions-library']/ancestor::section[1]/section/section")
-          lib_sections.css('.titlepage .title').each do |title|
-            title.name = 'h2'
-            strip_section_number(title.children)
-            title['id'] = title.content.gsub(/[^a-zA-Z0-9]/, '-')
-          end
-          lib_sections.css('.example .title strong').each do |title|
-            title.content = title.content.sub(/^Example ([0-9.]+)/, 'Example: ')
-          end
-          new_root.add_child(lib_sections)
-
-          # fetchers
-          fetcher_sections = xpath("//*[@id='chap-pkgs-fetchers']/ancestor::section[1]/section[position()>1]")
-          fetcher_sections.css('.titlepage .title').each do |title|
-            strip_section_number(title.children)
-            prefix_with(title, 'pkgs') if title.name == 'h2'
-          end
-          new_root.add_child(fetcher_sections)
-
-          # trivial builders
-          trivial_sections = xpath("//*[@id='chap-trivial-builders']/ancestor::section[1]/section")
-          trivial_sections.css('.titlepage .title').each do |title|
-            strip_section_number(title.children)
-            prefix_with(title, 'pkgs') if title.name == 'h2'
-          end
-          new_root.add_child(trivial_sections)
-
-          # special builders
-          special_sections = xpath("//*[@id='chap-special']/ancestor::section[1]/section")
-          special_sections.css('.titlepage .title').each do |title|
-            strip_section_number(title.children)
-            if title.name == 'h2'
-              title.children[0].wrap('<code>')
-              prefix_with(title, 'pkgs')
+            heading.name = 'h1'
+            page.css('h3[id^="function-library-"]').each do |title|
+              title.name = 'h2'
             end
-          end
-          new_root.add_child(special_sections)
-
-          # image builders
-          image_sections = xpath("//*[@id='chap-images']/ancestor::section[1]/section")
-          image_sections.css('.titlepage .title').each do |title|
-            strip_section_number(title.children)
-            title.children[0].wrap('<code>')
-          end
-          image_sections.each do |section|
-            prefix = section.at_xpath('*[@class="titlepage"]//*[@class="title"]').content
-            next unless ["pkgs.dockerTools", "pkgs.ociTools"].include?(prefix)
-            section.xpath('section/*[@class="titlepage"]//*[@class="title"]').each do |title|
-              prefix_with(title, prefix)
-              title['data-add-to-index'] = ''
+            page.css('.titlepage').each do |node|
+              node.replace(node.at_css('h1, h2, h3, h4, h5, h6') || '')
             end
+            new_root.add_child(page.children)
           end
-          new_root.add_child(image_sections)
 
           new_root.css('pre.programlisting').attr('data-language', 'nix')
 
           new_root
-        elsif subpath == 'nix/stable/expressions/builtins.html'
+        elsif subpath.end_with?('builtins.html')
           @doc = doc.at_css('main dl')
 
           # strip out the first entry, `derivation`, the actual documentation
@@ -79,7 +39,7 @@ module Docs
           doc.css('dt').each do |title|
             title.name = 'h2'
             unwrap(title.at_css('a'))
-            title.children[0].children.before('builtins.')
+            title.at_css('code').children.first.before('builtins.')
           end
           doc.css('dd').each do |description|
             description.name = 'div'

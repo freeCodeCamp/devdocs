@@ -2,14 +2,14 @@ module Docs
   class Crystal < UrlScraper
     include MultipleBaseUrls
     self.type = 'crystal'
-    self.release = '1.21.1'
+    self.release = '1.22.3'
     self.base_urls = [
       "https://crystal-lang.org/api/#{release}/",
-      "https://crystal-lang.org/reference/#{release[0..2]}/",
+      "https://crystal-lang.org/reference/#{release[/\A\d+\.\d+/]}/",
     ]
     def initial_urls
       [ "https://crystal-lang.org/api/#{self.class.release}/index.html",
-        "https://crystal-lang.org/reference/#{self.class.release[0..2]}/index.html" ]
+        "https://crystal-lang.org/reference/#{self.class.release[/\A\d+\.\d+/]}/index.html" ]
     end
 
     self.links = {

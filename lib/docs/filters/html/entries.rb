@@ -15,7 +15,7 @@ module Docs
       end
 
       def get_type
-        if at_css('.deprecated', '.non-standard', '.obsolete')
+        if at_css('.deprecated', '.non-standard', '.obsolete', '.baseline-indicator.discouraged')
           'Obsolete'
         elsif slug.start_with?('Guides/')
           'Guides'

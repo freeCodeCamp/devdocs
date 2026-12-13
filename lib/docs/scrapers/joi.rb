@@ -4,8 +4,8 @@ module Docs
     self.name = "Joi"
     self.slug = "joi"
     self.type = "joi"
-    self.release = "17.11.0"
-    self.base_url = "https://joi.dev/api/?v=#{self.release}"
+    self.release = "18.3.2"
+    self.base_url = "https://joi.dev/api/#{self.release[/\A\d+/]}.x.x"
     self.links = {
       home: "https://joi.dev/",
       code: "https://github.com/hapijs/joi",
@@ -13,10 +13,10 @@ module Docs
 
     html_filters.push "joi/entries", "joi/clean_html"
 
-    options[:container] = '.markdown-wrapper'
+    options[:container] = '.vp-doc'
     options[:title] = "Joi"
     options[:attribution] = <<-HTML
-      Copyright &copy; 2012-2022, Project contributors Copyright &copy; 2012-2022, Sideway Inc Copyright &copy; 2012-2014, Walmart<br>
+      Copyright &copy; 2012-2026, Project contributors Copyright &copy; 2012-2022, Sideway Inc Copyright &copy; 2012-2014, Walmart<br>
       Licensed under the BSD 3-clause License.
     HTML
 

@@ -7,7 +7,7 @@ module Docs
       home: 'https://bun.com/',
       code: 'https://github.com/oven-sh/bun'
     }
-    self.release = '1.4.0'
+    self.release = '1.4.5'
     self.base_url = "https://bun.com/"
     self.root_path = 'docs/installation'
     self.initial_paths = ['guides']
@@ -29,7 +29,7 @@ module Docs
     end
 
     version do
-      self.release = '1.4.0'
+      self.release = '1.4.5'
     end
 
     version '1.3' do

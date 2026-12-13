@@ -17,6 +17,8 @@ module Docs
       @docs.each_with_object [] do |doc, result|
         next unless @store.exist?(doc.meta_path)
         json = JSON.parse(@store.read(doc.meta_path))
+        # A meta file copied from another version still has that version's slug
+        json['slug'] = doc.slug
         if doc.options[:attribution].is_a?(String)
           json[:attribution] = doc.options[:attribution].strip
         end

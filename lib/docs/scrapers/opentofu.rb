@@ -24,6 +24,11 @@ module Docs
       contents.sub("v", "")
     end
 
+    version '1.13' do
+      self.release = '1.13.10'
+      self.base_url = "https://opentofu.org/docs/v#{self.version}/"
+    end
+
     version '1.12' do
       self.release = '1.12.0'
       self.base_url = "https://opentofu.org/docs/v#{self.version}/"

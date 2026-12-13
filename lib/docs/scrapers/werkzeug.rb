@@ -18,8 +18,8 @@ module Docs
     HTML
 
     version do
-      self.release = '3.1.1'
-      self.base_url = "https://werkzeug.palletsprojects.com/en/latest/"
+      self.release = '3.1.9'
+      self.base_url = "https://werkzeug.palletsprojects.com/en/stable/"
     end
 
     version '3.0' do
