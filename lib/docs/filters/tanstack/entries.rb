@@ -14,7 +14,8 @@ module Docs
         'routing/' => 'Routing',
         'integrations/' => 'Integrations',
         'how-to/' => 'How-to',
-        'eslint/' => 'ESLint'
+        'eslint/' => 'ESLint',
+        'collections/' => 'Collections'
       }
 
       # Router symbol pages are titled "useNavigate hook", "Link component", etc.
@@ -39,8 +40,9 @@ module Docs
       def get_type
         return 'API Reference' if page_path == 'reference/index' || page_path =~ %r{\Areference/[^/]+/index\z}
         return symbol_type || 'API' if page_path.start_with?('api/')
-        # Libraries with several entry points nest the reference under the module ("reference/index/functions/").
-        if page_path =~ %r{\Areference/(?:[^/]+/)?(functions|classes|interfaces|type-aliases|variables)/}
+        # Libraries with several entry points nest the reference under the module or namespace
+        # ("reference/index/functions/", "reference/@tanstack/namespaces/ir/classes/").
+        if page_path =~ %r{\Areference/(?:.+/)?(functions|classes|interfaces|type-aliases|variables)/}
           return TYPES_BY_PREFIX["reference/#{$1}/"]
         end
         TYPES_BY_PREFIX.each { |prefix, type| return type if page_path.start_with?(prefix) }
