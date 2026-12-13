@@ -1,8 +1,10 @@
 require_relative '../../../test_helper'
 require_relative '../../../../lib/docs'
 require 'tmpdir'
+require 'chunky_png'
 
 class DocsIconFetcherTest < Minitest::Spec
+  GM = system('gm', 'version', out: File::NULL, err: File::NULL)
   Fetcher = Docs::IconFetcher
   Color = ChunkyPNG::Color
 
@@ -25,73 +27,51 @@ class DocsIconFetcherTest < Minitest::Spec
     header + entries.map(&:last).join
   end
 
-  describe ".decode" do
-    it "reads PNG files" do
-      image = solid(4, Color.rgba(10, 20, 30, 128))
-      image[0, 0] = Color.rgba(255, 0, 0, 255)
-      back = Fetcher.decode(image.to_blob)
-      assert_equal image.pixels, back.pixels
+  describe ".convert" do
+    before { skip 'GraphicsMagick (gm) is not installed' unless GM }
+    let(:folder) { Dir.mktmpdir('icon-') }
+    after { FileUtils.rm_rf(folder) }
+
+    def convert(bytes, sizes = [16, 32])
+      path = File.join(folder, 'download')
+      File.binwrite(path, bytes)
+      Fetcher.convert(path, sizes, folder)
     end
 
-    it "reads the largest image in an ICO file, PNG or bitmap" do
+    def result(size)
+      ChunkyPNG::Image.from_file(File.join(folder, "#{size}.png"))
+    end
+
+    it "writes square PNGs of each size and returns the original size" do
+      assert_equal [64, 64], convert(solid(64, Color.rgb(200, 0, 0)).to_blob)
+      assert_equal 16, result(16).width
+      assert_equal [200, 0, 0, 255], rgba(result(32), 5, 5)
+    end
+
+    it "uses the largest image in an ICO file" do
       small = solid(16, Color.rgb(0, 0, 255)).to_blob
       large = solid(48, Color.rgb(0, 255, 0)).to_blob
-      image = Fetcher.decode(ico([[16, small], [48, large]]))
-      assert_equal 48, image.width
-      assert_equal [0, 255, 0, 255], rgba(image, 0, 0)
-
-      # A 2×2, 32-bit bitmap: bottom row first, BGRA, then the 1-bit mask.
-      bmp = [40, 2, 4, 1, 32].pack('Vl<l<vv').ljust(40, "\0")
-      bmp << [0, 0, 255, 255, 0, 0, 255, 255].pack('C*') # bottom row: red
-      bmp << [255, 0, 0, 255, 255, 0, 0, 0].pack('C*') # top row: blue, then transparent
-      bmp << "\0" * 8
-      image = Fetcher.decode(ico([[2, bmp]]))
-      assert_equal [0, 0, 255, 255], rgba(image, 0, 0)
-      assert_equal 0, rgba(image, 1, 0)[3]
-      assert_equal [255, 0, 0, 255], rgba(image, 0, 1)
+      assert_equal [48, 48], convert(ico([[16, small], [48, large]]))
+      assert_equal [0, 255, 0, 255], rgba(result(32), 16, 16)
     end
 
-    it "uses the mask of a bitmap without alpha" do
-      bmp = [40, 1, 2, 1, 24].pack('Vl<l<vv').ljust(40, "\0")
-      bmp << [0, 255, 0, 0].pack('C*') # one green pixel, padded to 4 bytes
-      bmp << [0x80, 0, 0, 0].pack('C*') # masked
-      image = Fetcher.decode(ico([[1, bmp]]))
-      assert_equal [0, 255, 0, 0], rgba(image, 0, 0)
-    end
-
-    it "refuses SVG images with a reason" do
-      error = assert_raises(Fetcher::Error) { Fetcher.decode('<svg xmlns="http://www.w3.org/2000/svg"></svg>') }
-      assert_match 'SVG', error.message
-    end
-
-    it "refuses other files" do
-      assert_raises(Fetcher::Error) { Fetcher.decode('<html>') }
-    end
-  end
-
-  describe ".resize" do
-    it "averages pixels without dark edges" do
-      # Left half opaque white, right half transparent black.
-      image = solid(64, Color::TRANSPARENT)
-      64.times { |y| 32.times { |x| image[x, y] = Color::WHITE } }
-      small = Fetcher.resize(image, 16)
-      assert_equal [255, 255, 255, 255], rgba(small, 0, 0)
-      assert_equal 0, rgba(small, 15, 0)[3]
-    end
-
-    it "averages partly covered pixels" do
-      image = solid(3, Color::BLACK, 1)
-      image[1, 0] = Color::WHITE
-      two = Fetcher.resize(image, 2)
-      assert_equal 2, two.width
-      assert_equal 85, rgba(two, 0, 0)[0] # two thirds black, one third white
+    it "renders SVG images on a transparent background" do
+      svg = '<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg" width="16" height="8"><rect width="16" height="8" fill="#0000ff"/></svg>'
+      assert_equal [16, 8], convert(svg)
+      assert_equal 0, rgba(result(32), 16, 2)[3]
+      assert_equal [0, 0, 255, 255], rgba(result(32), 16, 16)
     end
 
     it "centres a wide image in the square" do
-      square = Fetcher.resize(solid(4, Color.rgb(255, 0, 0), 2), 4)
-      assert_equal 0, rgba(square, 0, 0)[3]
-      assert_equal [255, 0, 0, 255], rgba(square, 0, 1)
-      assert_equal 0, rgba(square, 0, 3)[3]
+      convert solid(4, Color.rgb(255, 0, 0), 2).to_blob, [4]
+      assert_equal 0, rgba(result(4), 0, 0)[3]
+      assert_equal [255, 0, 0, 255], rgba(result(4), 0, 1)
+      assert_equal 0, rgba(result(4), 0, 3)[3]
+    end
+
+    it "refuses other files" do
+      assert_match "isn't a PNG", assert_raises(Fetcher::Error) { convert('<html>') }.message
+      assert_match "can't be read", assert_raises(Fetcher::Error) { convert("\x89PNG\r\n\x1A\nbroken") }.message
     end
   end
 
@@ -140,6 +120,7 @@ class DocsIconFetcherTest < Minitest::Spec
     end
 
     it "writes both sizes and a SOURCE file" do
+      skip 'GraphicsMagick (gm) is not installed' unless GM
       site 'https://example.com/' => '<link rel="icon" href="/icon.png" sizes="64x64">',
            'https://example.com/icon.png' => solid(64, Color.rgb(200, 0, 0)).to_blob
       fetcher.fetch('example', 'https://example.com/')
@@ -149,6 +130,7 @@ class DocsIconFetcherTest < Minitest::Spec
     end
 
     it "falls back to /favicon.ico, and saves a version's icon under its doc" do
+      skip 'GraphicsMagick (gm) is not installed' unless GM
       site 'https://example.com/' => '<title>Example</title>',
            'https://example.com/favicon.ico' => ico([[32, solid(32, Color.rgb(0, 0, 200)).to_blob]])
       fetcher.fetch('notes~2', 'https://example.com/')
@@ -157,6 +139,7 @@ class DocsIconFetcherTest < Minitest::Spec
     end
 
     it "uses the --icon image without opening the website" do
+      skip 'GraphicsMagick (gm) is not installed' unless GM
       site 'https://cdn.example.com/logo.png' => solid(32, Color::WHITE).to_blob
       fetcher.fetch('example', icon_url: 'https://cdn.example.com/logo.png')
       assert_equal "https://cdn.example.com/logo.png\n", File.read(File.join(root, 'public/icons/docs/example/SOURCE'))

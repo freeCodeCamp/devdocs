@@ -120,8 +120,8 @@ class DocsCLI < Thor
   desc 'icon <doc> (<website> | --icon <image url>)', "Download a doc's icon from its website"
   long_desc <<~TEXT
     Finds the website's icon and writes public/icons/docs/<doc>/16.png, 16@2x.png and SOURCE.
-    PNG and ICO icons are read; if the website only offers an SVG icon, save a PNG of it
-    online and pass its address with --icon.
+    Requires GraphicsMagick (gm). PNG, ICO, SVG, GIF, JPEG and WebP icons are read;
+    pass --icon to use a different image than the website's icon.
 
     Example: thor docs:icon vue https://vuejs.org
   TEXT
