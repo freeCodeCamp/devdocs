@@ -5,7 +5,7 @@ module Docs
     self.name = 'PostgreSQL'
     self.type = 'postgres'
     self.root_path = 'reference.html'
-    self.initial_paths = %w(sql.html admin.html internals.html appendixes.html tutorial.html)
+    self.initial_paths = %w(sql.html admin.html internals.html appendixes.html tutorial.html information-schema.html)
     self.links = {
       home: 'https://www.postgresql.org/',
       code: 'https://git.postgresql.org/gitweb/?p=postgresql.git'

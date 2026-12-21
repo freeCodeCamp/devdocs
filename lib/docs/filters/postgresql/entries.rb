@@ -86,6 +86,10 @@ module Docs
       end
 
       def additional_entries
+        if slug == 'information-schema'
+          return [base_name, 'information_schema'].map { |name| [name, nil, result[:pg_chapter_name]] }
+        end
+
         return [] if skip_additional_entries?
         return config_additional_entries if type && type.include?('Configuration')
         return data_types_additional_entries if type == 'Data Types'
