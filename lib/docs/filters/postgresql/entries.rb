@@ -51,6 +51,8 @@ module Docs
       def get_name
         if type.start_with?('Tutorial')
           "#{heading_level}. #{base_name}"
+        elsif slug.start_with?('infoschema-')
+          "information_schema.#{base_name}"
         elsif %w(Overview Introduction).include?(base_name)
           result[:pg_chapter_name]
         elsif PREPEND_TYPES.include?(type) || type.start_with?('Internals')
@@ -195,6 +197,8 @@ module Docs
         name.remove! 'Using '
         name.remove! %r{\AThe }
         name.remove! ' (Common Table Expressions)'
+        # Long identifiers hold zero-width spaces as line break opportunities.
+        name.remove! "\u200B"
         name
       end
 

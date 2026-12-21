@@ -24,7 +24,7 @@ class PostgresqlScraperTest < Minitest::Test
       assert_equal [
         ['Information Schema', 'information-schema', 'The Information Schema'],
         ['information_schema', 'information-schema', 'The Information Schema'],
-        ['tables', 'infoschema-tables', 'The Information Schema']
+        ['information_schema.tables', 'infoschema-tables', 'The Information Schema']
       ], entries.map { |entry| [entry.name, entry.path, entry.type] }
     end
   end
