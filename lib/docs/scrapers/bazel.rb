@@ -12,6 +12,12 @@ module Docs
     # with no title for the entries filter to read.
     options[:skip] = %w(platform precompiling workspace be-nav)
 
+    # The overview links to some pages with an .html extension, which
+    # bazel.build redirects to the extensionless URL.
+    options[:fix_urls] = ->(url) do
+      url.sub(%r{(/reference/be/[^/#?]+)\.html(?=\z|#)}, '\1')
+    end
+
     options[:attribution] = <<-HTML
     Licensed under the Creative Commons Attribution 4.0 License, and code samples are licensed under the Apache 2.0 License.
     HTML
