@@ -7,8 +7,10 @@ module Docs
     html_filters.push 'bazel/entries', 'bazel/clean_html'
 
     # Pages the documentation links to but that the Build Encyclopedia has
-    # never held; the links are broken on bazel.build as well.
-    options[:skip] = %w(platform precompiling workspace)
+    # never held; the links are broken on bazel.build as well. be-nav is the
+    # opposite: a navigation snippet the source holds but no page links to,
+    # with no title for the entries filter to read.
+    options[:skip] = %w(platform precompiling workspace be-nav)
 
     options[:attribution] = <<-HTML
     Licensed under the Creative Commons Attribution 4.0 License, and code samples are licensed under the Apache 2.0 License.
@@ -19,17 +21,17 @@ module Docs
     # release of Bazel 6 was dropped when it reached its end of life, and the
     # documentation of every 6.x is gone from bazel.build along with it.
     version '9' do
-      self.release = '9.3.2'
+      self.release = '9.3.3'
       self.base_url = "https://bazel.build/versions/#{release}/reference/be/"
     end
 
     version '8' do
-      self.release = '8.7.0'
+      self.release = '8.9.0'
       self.base_url = "https://bazel.build/versions/#{release}/reference/be/"
     end
 
     version '7' do
-      self.release = '7.7.1'
+      self.release = '7.7.3'
       self.base_url = "https://bazel.build/versions/#{release}/reference/be/"
     end
 
