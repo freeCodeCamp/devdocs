@@ -1,7 +1,7 @@
 module Docs
   class Git < UrlScraper
     self.type = 'git'
-    self.release = '2.56.1'
+    self.release = '2.98.0'
     self.base_url = 'https://git-scm.com/docs'
     self.initial_paths = %w(
       /git.html
@@ -30,6 +30,7 @@ module Docs
       /git-unpack-file.html
       /git-verify-commit.html
       /gitformat-index.html
+      /gittutorial-2.html
       /scalar.html
     )
     self.links = {
