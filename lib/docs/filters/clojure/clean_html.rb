@@ -35,6 +35,10 @@ module Docs
           end
         end
 
+        css('pre').each do |node|
+          node['data-language'] = 'clojure'
+        end
+
         css('hr', 'br:first-child', 'pre + br', 'h1 + br', 'h2 + br', 'h3 + br', 'p + br', 'br + br').remove
 
         doc
