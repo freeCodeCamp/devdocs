@@ -8,18 +8,11 @@ module Docs
         slug.split('/').first
       end
 
-      # e.g. "Phaser.GameObjects.Sprite"
+      # e.g. "Phaser.GameObjects.Sprite". Only given below the heading when they differ.
       def full_name
         @full_name ||= begin
-          description = at_css('#phaser-full-name')&.[]('data-name').to_s.remove(/\A-\s*/).strip
-          heading = at_css('h1')&.content.to_s.remove("​").strip
-          if description.match?(FULL_NAME) && !LIST_KINDS[kind]
-            description
-          elsif heading.match?(FULL_NAME)
-            heading
-          else
-            "Phaser.#{heading}"
-          end
+          name = (at_css('[class*="Docs_symbol"]') || at_css('h1')).content.strip
+          name.match?(FULL_NAME) ? name : "Phaser.#{name}"
         end
       end
 
@@ -46,13 +39,14 @@ module Docs
 
         if LIST_KINDS[kind]
           suffix = kind == 'function' ? '()' : ''
-          css('h2[id], h3[id]').map do |node|
-            ["#{short_name}.#{node.content.remove("​").strip}#{suffix}", node['id']]
+          # The h3 of a type definition repeats the name in the h2
+          css('h2[id], h3[id]:not([id^="static-"])').map do |node|
+            ["#{short_name}.#{node.content.strip}#{suffix}", node['id']]
           end.uniq(&:first)
         else
           section = nil
           css('h2[id], h3[id]').each_with_object [] do |node, entries|
-            text = node.content.remove("​").strip
+            text = node.content.strip
             if node.name == 'h2'
               section = node['id']
             elsif section == 'public-methods'
