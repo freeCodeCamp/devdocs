@@ -1,6 +1,6 @@
 module Docs
   class WebExtensions < Mdn
-    # release = '2026-11-29'
+    # release = '2026-12-23'
     self.name = 'Web Extensions'
     self.slug = 'web_extensions'
     self.links = {
