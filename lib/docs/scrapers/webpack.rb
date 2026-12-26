@@ -59,7 +59,7 @@ module Docs
     }.freeze
 
     version '5' do
-      self.release = '5.113.0'
+      self.release = '5.114.4'
       self.base_url = 'https://webpack.js.org/'
       # The sidebar links to pages that are not linked from the document body.
       self.initial_paths += MOVED_DOCS.keys
