@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'bundler/setup'
+require 'erb'
 Bundler.require :app
 
 # Redirects the requests that aren't encrypted and tells the browser to stay on
@@ -286,7 +287,7 @@ class App < Sinatra::Application
   end
 
   get '/' do
-    return redirect "/#q=#{params[:q]}" if params[:q]
+    return redirect "/#q=#{ERB::Util.url_encode(params[:q])}" if params[:q]
     return redirect '/' unless request.query_string.empty?
     response.headers['Content-Security-Policy'] = settings.csp if settings.csp
     erb :index
@@ -300,7 +301,7 @@ class App < Sinatra::Application
   end
 
   get '/search' do
-    redirect "/#q=#{params[:q]}"
+    redirect "/#q=#{ERB::Util.url_encode(params[:q])}"
   end
 
   get '/ping' do

@@ -36,6 +36,10 @@ class AppTest < Minitest::Spec
       get '/search', q: 'foo'
       assert last_response.redirect?
       assert_equal 'https://example.org/#q=foo', last_response['Location']
+
+      get '/', q: 'python %s'
+      assert last_response.redirect?
+      assert_equal 'https://example.org/#q=python%20%25s', last_response['Location']
     end
 
     it "redirects without the query string" do
@@ -64,6 +68,10 @@ class AppTest < Minitest::Spec
       get '/search', q: 'foo'
       assert last_response.redirect?
       assert_equal 'https://example.org/#q=foo', last_response['Location']
+
+      get '/search', q: 'python %s'
+      assert last_response.redirect?
+      assert_equal 'https://example.org/#q=python%20%25s', last_response['Location']
     end
   end
 
