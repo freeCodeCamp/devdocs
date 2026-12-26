@@ -5,6 +5,10 @@ require 'active_support'
 require 'active_support/core_ext'
 I18n.enforce_available_locales = true
 
+# Ruby takes the encoding of the files it reads from the locale, and falls back
+# to US-ASCII when none is set (LANG), which drops the pages that aren't.
+Encoding.default_external = Encoding::UTF_8
+
 module Docs
   require 'docs/core/autoload_helper'
   extend AutoloadHelper
