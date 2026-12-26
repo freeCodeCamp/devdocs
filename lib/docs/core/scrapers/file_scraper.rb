@@ -19,6 +19,28 @@ module Docs
       @source_directory ||= File.join(SOURCE_DIRECTORY, self.class.path)
     end
 
+    # Downloads the original documentation files again. Otherwise a new release
+    # would be built from the files of the previous one. Files that have to be
+    # put in place by hand are left alone, and the existing ones are restored if
+    # the download fails.
+    def refresh_source
+      return unless downloads_source? && Dir.exist?(source_directory)
+
+      previous = "#{source_directory}.previous"
+      FileUtils.rm_rf(previous)
+      FileUtils.mv(source_directory, previous)
+
+      begin
+        assert_source_directory_exists
+      rescue Exception
+        FileUtils.rm_rf(source_directory)
+        FileUtils.mv(previous, source_directory)
+        raise
+      end
+
+      FileUtils.rm_rf(previous)
+    end
+
     # Parses the pages in forked workers when Docs.jobs is greater than one.
     # Threads wouldn't help: the filters spend their time inside Nokogiri,
     # which holds on to the GVL. The pages are independent, so each worker
@@ -196,6 +218,10 @@ module Docs
     # #download_and_extract. See Docs::Dart for an example.
     def download_source
       false
+    end
+
+    def downloads_source?
+      method(:download_source).owner != FileScraper
     end
 
     # Downloads an archive and moves it into #source_directory. Pass the

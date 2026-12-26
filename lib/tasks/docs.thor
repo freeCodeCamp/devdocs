@@ -74,7 +74,7 @@ class DocsCLI < Thor
   option :debug, type: :boolean
   option :force, type: :boolean
   option :package, type: :boolean
-  option :fresh, type: :boolean, desc: 'Fetch every page again instead of reusing the responses cached by an earlier run'
+  option :fresh, type: :boolean, desc: 'Fetch every page or source archive again instead of reusing those of an earlier run'
   option :jobs, type: :numeric, default: 1, aliases: '-j', desc: 'Number of processes used to parse the pages (file scrapers only)'
   def generate(name)
     Docs.rescue_errors = true
@@ -188,7 +188,7 @@ class DocsCLI < Thor
   desc 'update <doc> <doc@version>... [--rclone] [--threshold=5]', 'Generate documentations afresh and compare them with their published builds'
   long_desc <<~TEXT
     For each documentation: downloads the published build (docs:baseline), generates and packages the
-    documentation without reusing cached responses (docs:generate --force --package --fresh), and
+    documentation without reusing cached responses or sources (docs:generate --force --package --fresh), and
     compares both builds (docs:compare). Exits with an error if a generation or comparison fails.
     Committing and uploading are left to you.
   TEXT
@@ -444,6 +444,7 @@ class DocsCLI < Thor
 
   def generate_doc(doc, package: nil)
     prepare_response_cache(doc) if doc < Docs::UrlScraper
+    doc.new.refresh_source if options[:fresh] && doc < Docs::FileScraper
 
     if Docs.generate(doc)
       package_doc(doc) if package
@@ -453,6 +454,9 @@ class DocsCLI < Thor
       puts "Failed!#{' (try running with --debug for more information)' unless options[:debug]}"
       false
     end
+  rescue Docs::SetupError => error
+    puts "ERROR: #{error.message}"
+    false
   end
 
   # The cached responses never expire: reusing them is quick when working on
