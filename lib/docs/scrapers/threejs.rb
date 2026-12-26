@@ -6,7 +6,7 @@ module Docs
     self.name = 'Three.js'
     self.type = 'simple'
     self.slug = 'threejs'
-    self.release = '187'
+    self.release = '188'
     self.base_url = 'https://threejs.org/docs/pages/'
     self.links = {
       home: 'https://threejs.org/',
