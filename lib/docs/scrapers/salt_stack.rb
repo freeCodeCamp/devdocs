@@ -2,7 +2,7 @@ module Docs
   class SaltStack < UrlScraper
     self.type = 'simple'
     self.slug = 'saltstack'
-    self.release = '3008.6'
+    self.release = '3008.7'
     self.base_url = 'https://docs.saltproject.io/en/latest/'
     self.root_path = 'ref/index.html'
     self.links = {
