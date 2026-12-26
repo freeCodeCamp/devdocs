@@ -35,7 +35,8 @@ module Docs
           end
         end
 
-        css('pre').each do |node|
+        # The docstrings are prose, which Prism would highlight as code
+        css('pre:not(#var-docstr):not(#namespace-docstr):not(#proto-docstr)').each do |node|
           node['data-language'] = 'clojure'
         end
 
