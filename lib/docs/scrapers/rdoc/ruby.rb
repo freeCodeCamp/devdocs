@@ -68,6 +68,19 @@ module Docs
       Licensed under their own licenses.
     HTML
 
+    version '4.1' do
+      self.release = '4.1.0'
+      self.root_path = 'index.html'
+      # No other page links to these
+      self.initial_paths = %w(
+        MonitorMixin.html
+        OpenSSL/SSL/SSLServer.html
+        language/packed_data_md.html)
+      # Documentation for the contributors of Ruby itself
+      options[:skip] += %w(maintainers_md.html)
+      options[:skip_patterns] += [/\Acontributing\//i, /\Adistribution\//]
+    end
+
     version '4.0' do
       self.release = '4.0.1'
       self.root_path = 'index.html'
