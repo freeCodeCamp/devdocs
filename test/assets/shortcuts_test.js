@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { app } from "../../assets/javascripts/app/app.js";
 import { Shortcuts } from "../../assets/javascripts/app/shortcuts.js";
 
 /**
@@ -11,14 +12,15 @@ import { Shortcuts } from "../../assets/javascripts/app/shortcuts.js";
  * @param {Shortcuts} shortcuts
  * @param {string} key
  * @param {{ code?: string, ctrlKey?: boolean, shiftKey?: boolean, altKey?: boolean }} modifiers
+ * @param {{ type?: string, form?: object }} [target] The focused element.
  * @returns {boolean} Whether the event was swallowed.
  */
-const press = (shortcuts, key, modifiers) => {
+const press = (shortcuts, key, modifiers, target = {}) => {
   let defaultPrevented = false;
   shortcuts.onKeydown(
     /** @type {any} */ ({
       key,
-      target: {},
+      target,
       preventDefault: () => (defaultPrevented = true),
       ...modifiers,
     }),
@@ -101,4 +103,31 @@ test("typing a letter or a digit starts a search, whatever the script", () => {
   press(shortcuts, "Shift", {});
   press(shortcuts, "F5", {});
   assert.equal(typed, 4);
+});
+
+test("shift + space scrolls up only where space scrolls down", () => {
+  const settings = { spaceScroll: 1, spaceTimeout: 0.5 };
+  app.settings = /** @type {any} */ ({ get: (key) => settings[key] });
+
+  const shortcuts = new Shortcuts();
+  let scrolled = 0;
+  shortcuts.on("pageUp", () => scrolled++);
+
+  const shift = { shiftKey: true };
+  const search = { type: "search", form: {} };
+  assert.equal(press(shortcuts, " ", shift), true);
+  assert.equal(press(shortcuts, " ", shift, search), true);
+  assert.equal(scrolled, 2);
+
+  // In the middle of typing, it's part of the query.
+  shortcuts.lastKeypress = Date.now();
+  assert.equal(press(shortcuts, " ", shift, search), false);
+
+  shortcuts.lastKeypress = null;
+  settings.spaceScroll = 0;
+  assert.equal(press(shortcuts, " ", shift, search), false);
+
+  settings.spaceScroll = 1;
+  assert.equal(press(shortcuts, " ", shift, { type: "text", form: {} }), false);
+  assert.equal(scrolled, 2);
 });
