@@ -5,7 +5,7 @@ module Docs
       home: 'https://axios.rest/',
       code: 'https://github.com/axios/axios'
     }
-    self.release = '1.22.0'
+    self.release = '1.23.0'
     self.base_url = 'https://axios.rest/pages/'
     self.root_path = 'getting-started/first-steps'
 
