@@ -35,6 +35,19 @@ test("URL search hash preserves encoded literal plus signs in the query", () => 
   assert.equal(build(Search).getHashValue(), "operator+");
 });
 
+test("URL search hash preserves percent signs in a scoped query", () => {
+  location.hash = "#q=python%20%25s";
+
+  app.router = /** @type {any} */ ({
+    replaceHash: (hash) => {
+      location.hash = hash || "";
+    },
+  });
+
+  assert.equal(build(SearchScope).extractHashValue(), "python");
+  assert.equal(build(Search).extractHashValue(), "%s");
+});
+
 test("scoped external search includes the documentation name", () => {
   let popupUrl;
   $.popup = (url) => {

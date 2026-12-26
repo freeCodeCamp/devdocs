@@ -213,10 +213,14 @@ export class SearchScope extends View {
   extractHashValue() {
     const value = this.getHashValue();
     if (value) {
-      const newHash = $.urlDecodeFragment(location.hash).replace(
-        `#${SearchScope.SEARCH_PARAM}=${value} `,
-        `#${SearchScope.SEARCH_PARAM}=`
-      );
+      // The rest of the query is decoded again when it's read from the new
+      // hash, so its percent signs have to be encoded.
+      const newHash = $.urlDecodeFragment(location.hash)
+        .replace(
+          `#${SearchScope.SEARCH_PARAM}=${value} `,
+          `#${SearchScope.SEARCH_PARAM}=`
+        )
+        .replace(/%/g, "%25");
       app.router.replaceHash(newHash);
       return value;
     }
