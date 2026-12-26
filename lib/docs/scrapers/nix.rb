@@ -3,7 +3,7 @@ module Docs
     include MultipleBaseUrls
 
     self.type = 'simple'
-    self.release = '2.34.9'
+    self.release = '2.35.6'
     # The Nix manual moved to nix.dev; the Nixpkgs manual stayed on nixos.org
     self.base_urls = [
       "https://nix.dev/manual/nix/#{release[/\A\d+\.\d+/]}/language/",
