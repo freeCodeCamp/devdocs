@@ -4,7 +4,7 @@ module Docs
   class Cypress < UrlScraper
     self.name = 'Cypress'
     self.type = 'simple'
-    self.release = '16.5.0'
+    self.release = '16.7.0'
     self.base_url = 'https://docs.cypress.io/api/'
     self.root_path = 'table-of-contents'
     self.links = {
