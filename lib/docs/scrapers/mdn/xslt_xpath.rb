@@ -1,6 +1,6 @@
 module Docs
   class XsltXpath < Mdn
-    # release = '2026-11-29'
+    # release = '2026-12-23'
     self.name = 'XSLT & XPath'
     self.slug = 'xslt_xpath'
     self.base_url = 'https://developer.mozilla.org/en-US/docs/Web/XML'
