@@ -16,6 +16,9 @@ module Docs
     # The ResponseCache the request reads from and writes to, if any.
     attr_reader :cache
 
+    # When the Requester sent the request.
+    attr_accessor :sent_at
+
     def initialize(url, options = {})
       options = DEFAULT_OPTIONS.merge(options)
       @cache = options.delete(:cache)
