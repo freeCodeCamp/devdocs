@@ -21,8 +21,8 @@ module Docs
     HTML
 
     version '5' do
-      self.release = '5.24.2'
-      self.base_url = 'https://docs.phalcon.io/5.24/'
+      self.release = '5.25.0'
+      self.base_url = 'https://docs.phalcon.io/5.25/'
       self.root_path = 'introduction/'
       self.links = {
         home: 'https://phalcon.io/',
@@ -38,7 +38,7 @@ module Docs
 
       # Pages redirect to a trailing slash
       options[:fix_urls] = ->(url) do
-        url.sub(%r{\A(https://docs\.phalcon\.io/5\.24/[^#?.]*[^/#?])(?=\z|#)}, '\\1/')
+        url.sub(%r{\A(https://docs\.phalcon\.io/5\.25/[^#?.]*[^/#?])(?=\z|#)}, '\\1/')
       end
 
       options[:attribution] = <<-HTML
@@ -52,8 +52,8 @@ module Docs
       return super unless self.class.version == '5'
 
       %w(introduction/ api/).flat_map do |path|
-        html = Request.run(URI.join(root_url.to_s, "/5.24/#{path}").to_s).body
-        Nokogiri::HTML(html).css('a[href^="/5.24/"]').map { |link| link['href'].delete_prefix('/5.24/').sub(%r{(?<=[^/])\z}, '/') }
+        html = Request.run(URI.join(root_url.to_s, "/5.25/#{path}").to_s).body
+        Nokogiri::HTML(html).css('a[href^="/5.25/"]').map { |link| link['href'].delete_prefix('/5.25/').sub(%r{(?<=[^/])\z}, '/') }
       end.uniq - ['', 'introduction/', 'api/']
     end
 
