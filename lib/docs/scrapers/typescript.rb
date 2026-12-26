@@ -34,7 +34,7 @@ module Docs
     HTML
 
     version do
-      self.release = '7.0.2'
+      self.release = '7.1.2'
       self.base_url = 'https://www.typescriptlang.org/'
     end
 
