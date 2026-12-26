@@ -2,7 +2,7 @@ module Docs
   class TanstackVirtual < Tanstack
     self.name = 'TanStack Virtual'
     self.slug = 'tanstack_virtual'
-    self.release = '3.14.34'
+    self.release = '3.15.4'
     self.base_url = 'https://tanstack.com/virtual/latest/docs/'
     self.root_path = 'introduction'
     self.links = {
