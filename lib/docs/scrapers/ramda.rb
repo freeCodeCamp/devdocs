@@ -15,7 +15,7 @@ module Docs
     HTML
 
     version do
-      self.release = '0.32.0'
+      self.release = '0.33.0'
       self.base_url = "https://ramdajs.com/#{release}/docs/"
     end
 
