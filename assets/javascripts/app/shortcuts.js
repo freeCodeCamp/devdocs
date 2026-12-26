@@ -68,6 +68,20 @@ export class Shortcuts extends Events {
     return app.settings.get("spaceTimeout");
   }
 
+  /**
+   * @param {ShortcutEvent["target"]} target
+   * @returns {boolean} Whether space scrolls the page rather than being typed:
+   *   only in the search field, and not while the user is typing.
+   */
+  spaceScrollsFrom(target) {
+    return (
+      target.type === "search" &&
+      !!this.spaceScroll() &&
+      (!this.lastKeypress ||
+        this.lastKeypress < Date.now() - Number(this.spaceTimeout()) * 1000)
+    );
+  }
+
   /** @param {ShortcutEvent} event */
   onKeydown(event) {
     const result = (() => {
@@ -139,12 +153,7 @@ export class Shortcuts extends Events {
         this.trigger("escape");
         return false;
       case " ":
-        if (
-          event.target.type === "search" &&
-          this.spaceScroll() &&
-          (!this.lastKeypress ||
-            this.lastKeypress < Date.now() - Number(this.spaceTimeout()) * 1000)
-        ) {
+        if (this.spaceScrollsFrom(event.target)) {
           this.trigger("pageDown");
           return false;
         }
@@ -266,8 +275,11 @@ export class Shortcuts extends Events {
 
     switch (event.key) {
       case " ":
-        this.trigger("pageUp");
-        return false;
+        if (!event.target.form || this.spaceScrollsFrom(event.target)) {
+          this.trigger("pageUp");
+          return false;
+        }
+        break;
       case "ArrowUp":
         if (!getSelection()?.toString()) {
           this.trigger("altUp");
