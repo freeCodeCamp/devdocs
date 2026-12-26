@@ -25,5 +25,14 @@ module Docs
     def get_latest_version(opts)
       get_latest_github_commit_date('mdn', 'content', opts)
     end
+
+    private
+
+    # MDN's renderer leaves empty "<?>" markers behind. Browsers take them for
+    # comments, but libxml2 for text, which shows up as a stray ">".
+    def parse(response)
+      response.body.gsub! '<?>', ''
+      super
+    end
   end
 end
