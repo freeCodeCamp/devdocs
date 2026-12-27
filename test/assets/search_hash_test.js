@@ -4,14 +4,51 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { app } from "../../assets/javascripts/app/app.js";
+import { Docs } from "../../assets/javascripts/collections/docs.js";
 import { $ } from "../../assets/javascripts/lib/util.js";
 import { Search } from "../../assets/javascripts/views/search/search.js";
 import { SearchScope } from "../../assets/javascripts/views/search/search_scope.js";
 
 // The views are built through `Object.create` rather than constructed: the
-// base View constructor resolves its selectors against a real document, and
-// the methods under test only read statics and globals.
+// base View constructor resolves its selectors against a real document.
 const build = (Klass) => Object.create(Klass.prototype);
+
+test("URL search keeps the first word unless it matches a doc", (t) => {
+  let redirect;
+  const originalLocation = location;
+  const { docs, disabledDocs, router } = app;
+  t.after(() => {
+    globalThis.location = originalLocation;
+    Object.assign(app, { docs, disabledDocs, router });
+  });
+
+  globalThis.location = { ...location, assign: (url) => (redirect = url) };
+  app.docs = new Docs([{ name: "CSS", slug: "css" }]);
+  app.disabledDocs = new Docs([{ name: "Ruby", slug: "ruby" }]);
+  app.router = /** @type {any} */ ({
+    replaceHash: (hash) => {
+      location.hash = hash || "";
+    },
+  });
+
+  const scope = build(SearchScope);
+  scope.input = document.createElement("input");
+  scope.init();
+  scope.selectDoc = (doc) => (scope.doc = doc);
+
+  location.hash = "#q=background%20color";
+  scope.searchUrl();
+  assert.equal(build(Search).extractHashValue(), "background color");
+
+  location.hash = "#q=ruby%20%25s";
+  scope.searchUrl();
+  assert.equal(redirect, "/ruby/#q=%25s");
+
+  location.hash = "#q=css%20background%20color";
+  scope.searchUrl();
+  assert.equal(scope.name(), "CSS");
+  assert.equal(build(Search).extractHashValue(), "background color");
+});
 
 test("URL search hash preserves plus signs in a scoped C++ query", () => {
   location.hash = "#q=c++%20std::min";
