@@ -169,8 +169,14 @@ module Docs
           items = value.map { |name| "<li>#{link name}</li>" }
           %(as each of the properties of the shorthand:<ul>#{items.join}</ul>)
         else
-          escape(@data.css_string(value) || value)
+          (string = @data.css_string(value)) ? string_html(string) : escape(value)
         end
+      end
+
+      # The strings of mdn-data are HTML already, apart from the types some of
+      # them name, e.g. "a computed <length-percentage> value".
+      def string_html(string)
+        string.gsub(%r{<(?!/?(?:a|code)\b)}, '&lt;')
       end
 
       def link(name)
