@@ -10,6 +10,9 @@ module Docs
 
         css('#external-links', '#source', '.anchor-button', '.copy-button', 'button', 'iframe', 'i[class^="material-"]').remove
 
+        # The same image follows for the light theme
+        css('img[src$="#gh-dark-mode-only"]').remove
+
         # The parser puts the content that follows a <wbr> inside it
         css('wbr').each { |node| node.before(node.children).remove }
 

@@ -4,7 +4,8 @@ module Docs
       def get_name
         name = at_css('.main-content h1 > span').content.squish
         operator = name.start_with?('operator ')
-        name = name.split('<').first.strip unless operator
+        # e.g. "Action<T extends Intent>.overridable" > "Action.overridable"
+        name = name.gsub(/<(?:[^<>]|\g<0>)*>/, '').strip unless operator
         name << '()' if kind.in?(%w(constructor function method)) && !operator
         class_name ? "#{class_name}.#{name}" : name
       end

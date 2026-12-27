@@ -8,6 +8,8 @@ class FlutterScraperTest < Minitest::Test
     assert_equal [['dart:ui', 'dart:ui']], entries('dart-ui/index.html', 'library', 'dart:ui', crumbs: [])
     assert_equal [['runApp()', 'widgets']], entries('widgets/runApp.html', 'function', 'runApp')
     assert_equal [['ListView.builder()', 'widgets']], entries('widgets/ListView/ListView.builder.html', 'constructor', 'ListView.builder', crumbs: ['ListView'])
+    assert_equal [['Action.overridable()', 'widgets']], entries('widgets/Action/Action.overridable.html', 'constructor', 'Action&lt;<wbr>T extends Intent&gt;.overridable', crumbs: ['Action&lt;T extends Intent&gt;'])
+    assert_equal [['Foo.bar()', 'widgets']], entries('widgets/Foo/Foo.bar.html', 'constructor', 'Foo&lt;T extends State&lt;U&gt;&gt;.bar', crumbs: ['Foo&lt;T&gt;'])
     assert_equal [['State.setState()', 'widgets']], entries('widgets/State/setState.html', 'method', 'setState', crumbs: ['State&lt;T&gt;'])
     assert_equal [['Colors.red', 'material']], entries('material/Colors/red-constant.html', 'property', 'red', crumbs: ['Colors'])
     assert_equal [['Offset.operator <', 'dart:ui']], entries('dart-ui/Offset/operator_less.html', 'method', 'operator &lt;', crumbs: ['Offset'])
