@@ -128,12 +128,13 @@ export class Shortcuts extends Events {
    * @returns {unknown} `false` to swallow the event; anything else lets it through.
    */
   handleKeydownEvent(event, _force) {
-    if (
-      !_force &&
-      ARROW_KEYS.includes(event.key) &&
-      this.swapArrowKeysBehavior()
-    ) {
-      return this.handleKeydownAltEvent(event, true);
+    if (!_force && ARROW_KEYS.includes(event.key)) {
+      if (event.target.type === "number" || event.target.type === "radio") {
+        return;
+      }
+      if (this.swapArrowKeysBehavior()) {
+        return this.handleKeydownAltEvent(event, true);
+      }
     }
 
     if (!event.target.form && ALPHANUMERIC_KEY.test(event.key)) {

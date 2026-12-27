@@ -131,3 +131,27 @@ test("shift + space scrolls up only where space scrolls down", () => {
   assert.equal(press(shortcuts, " ", shift, { type: "text", form: {} }), false);
   assert.equal(scrolled, 2);
 });
+
+test("arrow keys adjust number and radio inputs instead of navigating", () => {
+  const shortcuts = new Shortcuts();
+  shortcuts.showTip = () => null;
+  /** @type {unknown[]} */
+  const triggered = [];
+  shortcuts.on("all", (name) => triggered.push(name));
+
+  const number = { type: "number", form: {} };
+  const radio = { type: "radio" };
+  const search = { type: "search", form: {} };
+  for (const arrowScroll of [false, true]) {
+    shortcuts.swapArrowKeysBehavior = () => arrowScroll;
+    for (const key of ["ArrowUp", "ArrowDown"]) {
+      assert.equal(press(shortcuts, key, {}, number), false);
+      assert.equal(press(shortcuts, key, {}, radio), false);
+    }
+    assert.deepEqual(triggered, []);
+
+    assert.equal(press(shortcuts, "ArrowDown", {}, search), true);
+    assert.deepEqual(triggered, [arrowScroll ? "altDown" : "down"]);
+    triggered.length = 0;
+  }
+});
