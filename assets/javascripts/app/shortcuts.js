@@ -84,6 +84,10 @@ export class Shortcuts extends Events {
 
   /** @param {ShortcutEvent} event */
   onKeydown(event) {
+    // Some IMEs end composition just before the final keydown (keyCode 229).
+    if (event.isComposing || event.keyCode === 229) {
+      return;
+    }
     const result = (() => {
       if (event.ctrlKey || event.metaKey) {
         if (!event.altKey) {

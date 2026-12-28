@@ -11,7 +11,7 @@ import { Shortcuts } from "../../assets/javascripts/app/shortcuts.js";
  *
  * @param {Shortcuts} shortcuts
  * @param {string} key
- * @param {{ code?: string, ctrlKey?: boolean, shiftKey?: boolean, altKey?: boolean }} modifiers
+ * @param {KeyboardEventInit} modifiers
  * @param {{ type?: string, form?: object }} [target] The focused element.
  * @returns {boolean} Whether the event was swallowed.
  */
@@ -103,6 +103,28 @@ test("typing a letter or a digit starts a search, whatever the script", () => {
   press(shortcuts, "Shift", {});
   press(shortcuts, "F5", {});
   assert.equal(typed, 4);
+});
+
+test("IME keydowns neither fire shortcuts nor prevent the default action", () => {
+  const shortcuts = new Shortcuts();
+  /** @type {string[]} */
+  const triggered = [];
+  for (const name of ["enter", "escape", "down"]) {
+    shortcuts.on(name, () => triggered.push(name));
+  }
+
+  const search = { type: "search", form: {} };
+  for (const ime of [{ isComposing: true }, { keyCode: 229 }]) {
+    assert.equal(press(shortcuts, "Enter", ime, search), false);
+    assert.deepEqual(triggered, []);
+    assert.equal(press(shortcuts, "Escape", ime, search), false);
+    assert.equal(press(shortcuts, "ArrowDown", ime, search), false);
+    assert.deepEqual(triggered, []);
+  }
+
+  assert.equal(press(shortcuts, "Enter", {}, search), false);
+  assert.equal(press(shortcuts, "Escape", {}, search), true);
+  assert.deepEqual(triggered, ["enter", "escape"]);
 });
 
 test("shift + space scrolls up only where space scrolls down", () => {
