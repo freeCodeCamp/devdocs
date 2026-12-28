@@ -46,8 +46,8 @@ declare global {
 
   // --- Analytics, loaded at runtime by tracking.js ---
 
-  /** Google Analytics, once analytics.js has loaded. */
-  var ga: (...args: unknown[]) => void;
+  /** Google Analytics' command queue, read by gtag.js. */
+  var dataLayer: unknown[] | undefined;
 
   /** Gauges' command queue. */
   var _gauges: unknown[] | undefined;

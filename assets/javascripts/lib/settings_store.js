@@ -166,12 +166,15 @@ export class SettingsStore {
 }
 
 /**
- * Expires a cookie, whoever set it.
+ * Expires a cookie, whoever set it: once as the app sets them, and once for
+ * the whole domain, which is where Google Analytics puts its own.
  *
  * @param {string} name
  */
 export const expireCookie = (name) => {
-  document.cookie = `${name}=;path=/;expires=Thu, 01 Jan 1970 00:00:00 GMT`;
+  const expires = "expires=Thu, 01 Jan 1970 00:00:00 GMT";
+  document.cookie = `${name}=;path=/;${expires}`;
+  document.cookie = `${name}=;path=/;domain=${location.hostname};${expires}`;
 };
 
 /**

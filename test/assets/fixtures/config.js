@@ -11,6 +11,7 @@ export const config = {
   docs_aliases: {},
   docs_origin: "",
   env: "test",
+  ga_measurement_id: "",
   history_cache_size: 10,
   index_filename: "index.json",
   max_results: 50,

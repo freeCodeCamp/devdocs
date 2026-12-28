@@ -12,6 +12,8 @@ export interface AppConfig {
   /** Where the documentation files are served from. */
   docs_origin: string;
   env: string;
+  /** The Google Analytics 4 property (`G-…`). Empty when there is none. */
+  ga_measurement_id: string;
   history_cache_size: number;
   index_filename: string;
   max_results: number;
