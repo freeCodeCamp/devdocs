@@ -2,7 +2,7 @@ module Docs
   class Polars < UrlScraper
     self.name = 'Polars'
     self.type = 'sphinx'
-    self.release = '1.44.1'
+    self.release = '2.2.0'
     self.base_url = 'https://docs.pola.rs/api/python/stable/reference/'
     self.root_path = 'index.html'
     self.links = {
@@ -10,7 +10,7 @@ module Docs
       code: 'https://github.com/pola-rs/polars'
     }
 
-    html_filters.push 'polars/entries', 'sphinx/clean_html', 'polars/clean_html'
+    html_filters.push 'math', 'polars/entries', 'sphinx/clean_html', 'polars/clean_html'
 
     # pydata-sphinx-theme keeps the page content in the article body.
     options[:container] = 'article.bd-article'

@@ -35,12 +35,14 @@ module Docs
         local_type = 'Ref: ' + name
         in_category = false
 
-        css('h1, h2').each do |node|
+        # Sections are h2 and the classes in them h3 (h1 and h2 before the
+        # docs moved to the Material theme)
+        css('h2, h3').each do |node|
           # Third party category contains entries that could be matched (and shouldn't be)
           break if node.content === 'Third party packages'
 
           if in_category
-            if node.name === 'h1'
+            if node.name === 'h2'
               in_category = false
               next
             end

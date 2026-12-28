@@ -19,7 +19,7 @@ module Docs
     HTML
 
     version do
-      self.release = '3.1.1'
+      self.release = '3.1.3'
       self.base_url = "https://flask.palletsprojects.com/en/stable/"
     end
 

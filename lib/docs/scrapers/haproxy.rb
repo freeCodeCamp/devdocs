@@ -20,53 +20,63 @@ module Docs
       Licensed under the GNU General Public License version 2.
     HTML
 
+    version '3.5' do
+      self.release = '3.5.2'
+      self.base_url = "https://docs.haproxy.org/#{self.version}/"
+    end
+
+    version '3.4' do
+      self.release = '3.4.11'
+      self.base_url = "https://docs.haproxy.org/#{self.version}/"
+    end
+
     version '3.3' do
-      self.release = '3.3.0'
+      self.release = '3.3.21'
       self.base_url = "https://docs.haproxy.org/#{self.version}/"
     end
 
     version '3.2' do
-      self.release = '3.2.9'
+      self.release = '3.2.31'
       self.base_url = "https://docs.haproxy.org/#{self.version}/"
     end
 
     version '3.1' do
-      self.release = '3.1.10'
+      self.release = '3.1.17'
       self.base_url = "https://docs.haproxy.org/#{self.version}/"
     end
 
     version '3.0' do
-      self.release = '3.0.12'
+      self.release = '3.0.35'
       self.base_url = "https://docs.haproxy.org/#{self.version}/"
     end
 
     version '2.9' do
-      self.release = '2.9.0'
+      self.release = '2.9.15'
       self.base_url = "https://docs.haproxy.org/#{self.version}/"
     end
 
     version '2.8' do
-      self.release = '2.8.0'
+      self.release = '2.8.35'
       self.base_url = "https://docs.haproxy.org/#{self.version}/"
     end
 
     version '2.7' do
-      self.release = '2.7.0'
+      self.release = '2.7.12'
       self.base_url = "https://docs.haproxy.org/#{self.version}/"
     end
 
     version '2.6' do
-      self.release = '2.6.5'
+      self.release = '2.6.39'
       self.base_url = "https://docs.haproxy.org/#{self.version}/"
     end
 
     version '2.5' do
-      self.release = '2.5.8'
+      self.release = '2.5.14'
       self.base_url = "https://docs.haproxy.org/#{self.version}/"
     end
 
     version '2.4' do
-      self.release = '2.4.18'
+      self.release = '2.4.36'
       self.base_url = "https://docs.haproxy.org/#{self.version}/"
     end
 

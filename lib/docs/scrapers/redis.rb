@@ -1,8 +1,8 @@
 module Docs
   class Redis < UrlScraper
     self.type = 'redis'
-    self.release = '7.0.10'
-    self.base_url = 'https://redis.io/commands'
+    self.release = '8.12.0'
+    self.base_url = 'https://redis.io/docs/latest/commands/'
     self.links = {
       home: 'https://redis.io/',
       code: 'https://github.com/redis/redis'
@@ -10,13 +10,13 @@ module Docs
 
     html_filters.push 'redis/entries', 'redis/clean_html', 'title'
 
-    options[:container] = ->(filter) { filter.root_page? ? '#commands-grid' : 'section' }
+    options[:container] = ->(filter) { filter.root_page? ? '#commands-grid' : 'section.prose' }
     options[:title] = false
     options[:root_title] = 'Redis'
     options[:follow_links] = ->(filter) { filter.root_page? }
 
     options[:attribution] = <<-HTML
-      &copy; 2006&ndash;2022 Salvatore Sanfilippo<br>
+      &copy; 2006&ndash;2026 Redis Ltd.<br>
       Licensed under the Creative Commons Attribution-ShareAlike License 4.0.
     HTML
 

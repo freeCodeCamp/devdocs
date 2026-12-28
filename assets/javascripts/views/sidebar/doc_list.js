@@ -163,7 +163,7 @@ export class DocList extends View {
    */
   onOpen(event) {
     $.stopEvent(event);
-    const doc = app.docs.findBy("slug", event.target.getAttribute("data-slug"));
+    const doc = this.findDoc(event.target);
 
     if (doc && !this.lists[doc.slug]) {
       this.lists[doc.slug] = doc.types.isEmpty()
@@ -180,12 +180,27 @@ export class DocList extends View {
    */
   onClose(event) {
     $.stopEvent(event);
-    const doc = app.docs.findBy("slug", event.target.getAttribute("data-slug"));
+    const doc = this.findDoc(event.target);
 
     if (doc && this.lists[doc.slug]) {
       this.lists[doc.slug].detach();
       delete this.lists[doc.slug];
     }
+  }
+
+  /**
+   * The enabled doc a row stands for. A disabled row stands for none, not even
+   * the heading that groups a doc's disabled versions: its slug is the one of
+   * the doc's latest version (e.g. `node`), which can be enabled above it.
+   *
+   * @param {HTMLElement} row
+   * @returns {Doc | undefined}
+   */
+  findDoc(row) {
+    if (row.classList.contains("_list-disabled")) {
+      return;
+    }
+    return app.docs.findBy("slug", row.getAttribute("data-slug"));
   }
 
   /** @param {Doc | Entry | Type} model The model to mark as being read. */

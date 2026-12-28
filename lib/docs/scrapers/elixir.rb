@@ -31,7 +31,7 @@ module Docs
     end
 
     version '1.20' do
-      self.release = '1.20.1'
+      self.release = '1.20.5'
       self.base_urls = [
         "https://elixir.hexdocs.pm/#{release}/",
         "https://eex.hexdocs.pm/#{release}/",

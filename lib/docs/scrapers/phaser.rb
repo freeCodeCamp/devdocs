@@ -1,33 +1,33 @@
 module Docs
   class Phaser < UrlScraper
-    self.type = 'phaser'
-    self.release = '2.6.2'
-    self.base_url = "http://phaser.io/docs/#{release}"
-    self.root_path = '/index'
+    self.type = 'simple'
+    self.release = '4.3.0'
+    self.base_url = "https://phaser.io/oss/docs/api-documentation/"
+    self.root_path = 'api-documentation'
     self.links = {
-      home: 'http://phaser.io/',
-      code: 'https://github.com/photonstorm/phaser'
+      home: 'https://phaser.io/',
+      code: 'https://github.com/phaserjs/phaser'
     }
 
     html_filters.push 'phaser/entries', 'phaser/clean_html'
 
-    options[:skip] = %w(
-      /docs_pixi-jsdoc.js.html
-      /p2.Body.html
-      /Phaser.html
-      /PIXI.html
-      /PIXI.WebGLMaskManager.html
-      /PIXI.WebGLShaderManager.html
-      /PIXI.WebGLSpriteBatch.html
-      /PIXI.WebGLStencilManager.html)
+    options[:skip] = %w(class/ class/index constant/ event/ function/ namespace/ typedef/ gameobjects/)
+    options[:only_patterns] = [%r{\A(class|namespace|event|function|constant|typedef)/(?!index\z).}]
 
     options[:attribution] = <<-HTML
-      &copy; 2016 Richard Davey, Photon Storm Ltd.<br>
+      &copy; 2013&ndash;2026 Phaser Studio Inc.<br>
       Licensed under the MIT License.
     HTML
 
+    # Most pages are only linked from the sidebar
+    def initial_paths
+      xml = Request.run('https://phaser.io/sitemap.xml').body
+      xml.scan(%r{<loc>https://phaser\.io/oss/docs/api-documentation/([^<]+)</loc>}).flatten.uniq
+        .grep(%r{\A(class|namespace|event|function|constant|typedef)/[^/]+\z})
+    end
+
     def get_latest_version(opts)
-      get_latest_github_release('photonstorm', 'phaser', opts)
+      get_npm_version('phaser', opts)
     end
   end
 end

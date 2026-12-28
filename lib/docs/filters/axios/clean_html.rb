@@ -2,16 +2,43 @@ module Docs
   class Axios
     class CleanHtmlFilter < Filter
       def call
-        if root_page?
-          return '<h1>Axios</h1><p>Promise based HTTP client for the browser and node.js</p><p>Axios is a simple promise based HTTP client for the browser and node.js. Axios provides a simple to use library in a small package with a very extensible interface.</p>'
+        css('.header-anchor', 'button.copy', 'span.lang', 'div[hidden]', '.vp-code-group .tabs').remove
+
+        # Badges ("New", "Node.js only", "Deprecated") become plain labels.
+        css('.VPBadge').each do |node|
+          node.name = 'small'
+          node.content = " #{node.content.strip}"
         end
-        @doc = at_css('main > .body')
-        css('.links').remove
-        css('.sponsors_container').remove
-        css('pre').each do |node|
-          node.content = node.content
-          node['data-language'] = node['class'][/lang-(\w+)/, 1]
+
+        css('div[class*="language-"]').each do |node|
+          pre = node.at_css('pre')
+          next node.remove unless pre
+          lang = node['class'][/language-(\w+)/, 1]
+          pre.content = pre.content
+          pre['data-language'] = case lang
+            when 'js', 'ts', 'javascript', 'typescript' then 'javascript'
+            when 'sh', 'shell', 'bash' then 'bash'
+            else lang
+          end
+          node.replace(pre)
         end
+
+        css('.custom-block').each do |node|
+          node.css('.custom-block-title').each { |title| title.name = 'strong' }
+          node['class'] = node['class'] =~ /warning|danger/ ? 'note note-warning' : 'note'
+        end
+
+        css('.vp-code-group', 'div:not([class])').each do |node|
+          node.before(node.children).remove
+        end
+
+        css('*').each do |node|
+          node.remove_attribute('tabindex')
+          node.remove_attribute('style')
+          node.remove_attribute('class') unless node['class'].to_s.start_with?('note')
+          node.attributes.each_key { |name| node.remove_attribute(name) if name.start_with?('data-v-') }
+        end
+
         doc
       end
     end

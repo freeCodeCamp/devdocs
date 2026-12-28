@@ -5,13 +5,17 @@ module Docs
 
     def call
       base_url = at_css('base').try(:[], 'href')
-      return doc unless base_url
+      return doc if base_url.blank?
+
+      # Relative paths replace the last segment of the base, e.g. "page" in "/docs/page"
+      base_dir = "#{base_url.sub(%r{(?<!/)/[^/]*\z}, '')}/"
 
       URL_ATTRIBUTES.each_pair do |tag, attribute|
         css(tag).each do |node|
           next unless value = node[attribute]
           next if !relative_url_string?(value) || value[0] == '/'.freeze
-          node[attribute] = "#{base_url}#{node[attribute]}"
+          base = value.empty? || value.start_with?('?') ? base_url : base_dir
+          node[attribute] = "#{base}#{value}"
         end
       end
 

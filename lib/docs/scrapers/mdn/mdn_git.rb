@@ -58,7 +58,7 @@ module Docs
     end
 
     options[:attribution] = <<-HTML
-      &copy; 2005&ndash;2025 MDN contributors.<br>
+      &copy; 2005&ndash;2026 MDN contributors.<br>
       Licensed under the Creative Commons Attribution-ShareAlike License v2.5 or later.
     HTML
 
@@ -104,9 +104,19 @@ module Docs
         Array(self.class.options[:skip_patterns]).any? { |pattern| slug.match?(pattern) }
     end
 
+    def slug_for(url)
+      url.to_s.remove(self.class.base_url).delete_prefix('/')
+    end
+
     def page_for(url)
-      slug = url.to_s.remove(self.class.base_url).delete_prefix('/')
-      pages[slug] || raise("no page for #{url}")
+      pages[slug_for(url)] || raise("no page for #{url}")
+    end
+
+    # Pages can link to pages that no longer exist, e.g. an alias MDN removed
+    # (grid-column-gap). An empty response is skipped like any other.
+    def request_one(url)
+      return FileScraper::Response.new('', URL.parse(url)) unless pages[slug_for(url)]
+      super
     end
 
     def url_to_path(url)

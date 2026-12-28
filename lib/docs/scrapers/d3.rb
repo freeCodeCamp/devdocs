@@ -12,24 +12,19 @@ module Docs
     options[:container] = '.markdown-body'
 
     options[:attribution] = <<-HTML
-      &copy; 2010&ndash;2023 Michael Bostock<br>
+      &copy; 2010&ndash;2026 Michael Bostock<br>
       Licensed under the BSD License.
     HTML
 
     version '7' do
-      self.release = '7.8.1'
-      self.base_url = 'https://github.com/d3/'
-      self.root_path = 'd3/blob/master/API.md'
+      self.release = '7.9.2'
+      self.base_url = 'https://d3js.org/'
+      self.root_path = 'api'
 
-      html_filters.push 'd3/clean_html', 'd3/entries_v4'
+      html_filters.push 'd3/entries_v7', 'd3/clean_html_v7'
 
-      options[:only_patterns] = [/\Ad3[\-\w]+\z/, /\Ad3\/blob\/master\/changes\.md\z/i]
-      options[:skip_patterns] = [/3\.x-api-reference/]
-
-      options[:fix_urls] = ->(url) do
-        url.sub! %r{/blob/master/readme.md}i, ''
-        url
-      end
+      options[:container] = '.vp-doc'
+      options[:only_patterns] = [/\Ad3-/]
     end
 
     version '6' do

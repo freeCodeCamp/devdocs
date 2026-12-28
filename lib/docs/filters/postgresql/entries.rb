@@ -51,6 +51,8 @@ module Docs
       def get_name
         if type.start_with?('Tutorial')
           "#{heading_level}. #{base_name}"
+        elsif slug.start_with?('infoschema-')
+          "information_schema.#{base_name}"
         elsif %w(Overview Introduction).include?(base_name)
           result[:pg_chapter_name]
         elsif PREPEND_TYPES.include?(type) || type.start_with?('Internals')
@@ -86,6 +88,10 @@ module Docs
       end
 
       def additional_entries
+        if slug == 'information-schema'
+          return [base_name, 'information_schema'].map { |name| [name, nil, result[:pg_chapter_name]] }
+        end
+
         return [] if skip_additional_entries?
         return config_additional_entries if type && type.include?('Configuration')
         return data_types_additional_entries if type == 'Data Types'
@@ -191,6 +197,8 @@ module Docs
         name.remove! 'Using '
         name.remove! %r{\AThe }
         name.remove! ' (Common Table Expressions)'
+        # Long identifiers hold zero-width spaces as line break opportunities.
+        name.remove! "\u200B"
         name
       end
 

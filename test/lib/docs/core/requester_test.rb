@@ -149,6 +149,67 @@ class DocsRequesterTest < Minitest::Spec
       end
     end
 
+    context "when a response is rate limited" do
+      let :ok do
+        Typhoeus::Response.new(code: 200, body: 'ok')
+      end
+
+      let :responses do
+        []
+      end
+
+      before do
+        Typhoeus::Expectation.clear
+        requester.on_response do |response|
+          responses << response.code
+          nil # an array would be requested
+        end
+      end
+
+      def rate_limited(headers = {})
+        Typhoeus::Response.new(code: 429, headers: headers)
+      end
+
+      it "waits for as long as the Retry-After header says and requests the url again" do
+        Typhoeus.stub(url).and_return([rate_limited('Retry-After' => '30'), ok])
+        mock(requester).sleep(satisfy { |delay| delay.between?(29, 30) })
+        requester.request(url)
+        requester.run
+        assert_equal [200], responses
+      end
+
+      it "accepts a date in the Retry-After header" do
+        Typhoeus.stub(url).and_return([rate_limited('Retry-After' => (Time.now + 30).httpdate), ok])
+        mock(requester).sleep(satisfy { |delay| delay.between?(28, 31) })
+        requester.request(url)
+        requester.run
+        assert_equal [200], responses
+      end
+
+      it "waits for a default delay without a Retry-After header" do
+        Typhoeus.stub(url).and_return([rate_limited, ok])
+        mock(requester).sleep(satisfy { |delay| delay.between?(59, 60) })
+        requester.request(url)
+        requester.run
+        assert_equal [200], responses
+      end
+
+      it "gives up on a url that keeps being rate limited" do
+        Typhoeus.stub(url).and_return(rate_limited('Retry-After' => '0'))
+        requester.request(url)
+        requester.run
+        assert_equal [429], responses
+      end
+
+      it "doesn't wait when the Retry-After header asks for too long" do
+        Typhoeus.stub(url).and_return(rate_limited('Retry-After' => '86400'))
+        dont_allow(requester).sleep
+        requester.request(url)
+        requester.run
+        assert_equal [429], responses
+      end
+    end
+
     context "with a cache" do
       let :cache_path do
         File.join tmp_path, 'requester_cache'

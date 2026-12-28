@@ -7,17 +7,17 @@ module Docs
       end
 
       def additional_entries
-        return [] unless slug.match?(/^api/)
+        return [] unless root_page? || slug.match?(/^api/)
         type = get_name
         css('h2, h3').to_a
           .delete_if do |node|
             node.content == 'API' ||
-              (slug.include?('index') && !node.content.include?('.'))
+              (root_page? && !node.content.include?('.'))
           end
           .map do |node|
             name = node.content.strip.sub(/\(.*\)\z/, '()')
             type = 'API' if type == @root_type && name.include?('.')
-            [name, node['id'], type]
+            [name, node['id'] || node.parent['id'], type]
           end
       end
 

@@ -5,7 +5,7 @@ module Docs
     self.name = 'PostgreSQL'
     self.type = 'postgres'
     self.root_path = 'reference.html'
-    self.initial_paths = %w(sql.html admin.html internals.html appendixes.html tutorial.html)
+    self.initial_paths = %w(sql.html admin.html internals.html appendixes.html tutorial.html information-schema.html)
     self.links = {
       home: 'https://www.postgresql.org/',
       code: 'https://git.postgresql.org/gitweb/?p=postgresql.git'
@@ -55,8 +55,13 @@ module Docs
       Licensed under the PostgreSQL License.
     HTML
 
+    version '19' do
+      self.release = '19.0'
+      self.base_url = "https://www.postgresql.org/docs/#{version}/"
+    end
+
     version '18' do
-      self.release = '18.6'
+      self.release = '18.7'
       self.base_url = "https://www.postgresql.org/docs/#{version}/"
     end
 

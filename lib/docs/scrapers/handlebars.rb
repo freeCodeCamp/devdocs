@@ -3,20 +3,29 @@ module Docs
     self.name = 'Handlebars.js'
     self.slug = 'handlebars'
     self.type = 'simple'
-    self.release = '4.0.12'
+    self.release = '4.7.10'
     self.base_url = 'https://handlebarsjs.com/'
+    self.root_path = 'guide/'
+    # Most pages are only linked from the sidebar
+    self.initial_paths = %w(
+      guide/installation/ guide/installation/when-to-use-handlebars.html
+      guide/installation/integrations.html guide/installation/precompilation.html
+      guide/expressions.html guide/partials.html guide/block-helpers.html
+      guide/builtin-helpers.html guide/hooks.html guide/security.html
+      api-reference/ api-reference/compilation.html api-reference/runtime.html
+      api-reference/data-variables.html api-reference/helpers.html api-reference/utilities.html)
     self.links = {
       home: 'https://handlebarsjs.com/',
-      code: 'https://github.com/wycats/handlebars.js/'
+      code: 'https://github.com/handlebars-lang/handlebars.js'
     }
 
-    html_filters.push 'handlebars/entries', 'handlebars/clean_html', 'title'
+    html_filters.push 'handlebars/clean_html', 'handlebars/entries'
 
-    options[:container] = '#contents'
-    options[:root_title] = 'Handlebars.js'
+    options[:container] = '.vp-doc'
+    options[:only_patterns] = [/\Aguide\//, /\Aapi-reference\//]
 
     options[:attribution] = <<-HTML
-      &copy; 2011&ndash;2017 by Yehuda Katz<br>
+      &copy; 2011&ndash;2026 by Yehuda Katz<br>
       Licensed under the MIT License.
     HTML
 

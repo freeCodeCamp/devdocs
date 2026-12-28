@@ -39,6 +39,7 @@ module Docs
       def get_type
         return 'Language' if guide?
         return $1 if name =~ /\A(Net\:\:(?:FTP|HTTP|IMAP|SMTP))/
+        return 'Ruby::Prism' if name.start_with?('Ruby::Prism')
 
         type = super
 
@@ -76,7 +77,7 @@ module Docs
       end
 
       def guide?
-        slug =~ /[^\/]+_rdoc/
+        slug =~ /[^\/]+_(?:rdoc|md)/
       end
     end
   end

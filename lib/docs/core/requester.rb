@@ -1,6 +1,16 @@
+require 'time'
+
 module Docs
   class Requester < Typhoeus::Hydra
     include Instrumentable
+
+    # How long to wait (in seconds) after a 429 without a Retry-After header,
+    # and the longest wait to accept from one that has it.
+    DEFAULT_RETRY_AFTER = 60
+    MAX_RETRY_AFTER = 600
+
+    # How many times a single url is requested again after a 429.
+    MAX_RATE_LIMIT_RETRIES = 5
 
     attr_reader :request_options
 
@@ -45,6 +55,8 @@ module Docs
       if response = request.cached_response
         cached_responses << [request, response]
       else
+        wait_until_resumed
+        request.sent_at = Time.now
         super
       end
     end
@@ -85,12 +97,53 @@ module Docs
         end
         return
       end
+      return if retry_rate_limited(response)
       instrument 'handle_response.requester', url: response.url do
         on_response.each do |callback|
           result = callback.call(response)
           result.each { |url| request(url) } if result.is_a?(Array)
         end
       end
+    end
+
+    # Queues the url again when the server turned the request down for coming
+    # too soon, and holds back the ones that haven't been sent yet. Otherwise
+    # every page left in the queue fails too, and is missing from the doc.
+    def retry_rate_limited(response)
+      return unless response.code == 429
+
+      url = response.request.base_url
+      delay = retry_after(response)
+      return if delay > MAX_RETRY_AFTER || rate_limit_retries[url] >= MAX_RATE_LIMIT_RETRIES
+
+      rate_limit_retries[url] += 1
+
+      # The requests that were in flight along with the first one to be turned
+      # down are too, but they're no reason to wait any longer.
+      if @resume_at.nil? || response.request.sent_at >= @resume_at
+        @resume_at = Time.now + delay
+        instrument 'rate_limited.requester', url: url, delay: delay
+      end
+
+      build_and_queue_request(url)
+    end
+
+    def rate_limit_retries
+      @rate_limit_retries ||= Hash.new(0)
+    end
+
+    def retry_after(response)
+      value = (response.headers || {})['Retry-After'].to_s
+      return DEFAULT_RETRY_AFTER if value.empty?
+      return value.to_i if value.match?(/\A\d+\z/)
+      [(Time.httpdate(value) - Time.now).ceil, 0].max
+    rescue ArgumentError
+      DEFAULT_RETRY_AFTER
+    end
+
+    def wait_until_resumed
+      delay = @resume_at ? @resume_at - Time.now : 0
+      sleep delay if delay > 0
     end
   end
 end

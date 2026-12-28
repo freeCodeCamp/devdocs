@@ -14,7 +14,7 @@ module Docs
 
         if root_page?
           css('tr > td > a').each do |node|
-            node.parent.content = node.content
+            node.parent.content = node.content if node.parent
           end
         end
 

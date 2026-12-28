@@ -7,7 +7,7 @@ module Docs
       code: "https://github.com/toss/es-toolkit",
       home: "https://es-toolkit.dev",
     }
-    self.release = '1.52.0'
+    self.release = '1.54.0'
 
     options[:attribution] = <<-HTML
       &copy; 2024-2026, Viva Republica<br>

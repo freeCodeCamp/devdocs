@@ -87,9 +87,12 @@ export class SearchScope extends View {
 
   /** Applies the scope encoded in the URL hash, if there is one. */
   searchUrl() {
-    const value = this.extractHashValue();
-    if (value) {
+    const value = this.getHashValue();
+    if (value && !this.doc) {
       this.search(value, true);
+      if (this.doc) {
+        this.extractHashValue();
+      }
     }
   }
 
@@ -135,6 +138,7 @@ export class SearchScope extends View {
    * @param {Doc} doc
    */
   redirectToDoc(doc) {
+    this.extractHashValue();
     const { hash } = location;
     app.router.replaceHash("");
     location.assign(doc.fullPath() + hash);
@@ -213,10 +217,14 @@ export class SearchScope extends View {
   extractHashValue() {
     const value = this.getHashValue();
     if (value) {
-      const newHash = $.urlDecodeFragment(location.hash).replace(
-        `#${SearchScope.SEARCH_PARAM}=${value} `,
-        `#${SearchScope.SEARCH_PARAM}=`
-      );
+      // The rest of the query is decoded again when it's read from the new
+      // hash, so its percent signs have to be encoded.
+      const newHash = $.urlDecodeFragment(location.hash)
+        .replace(
+          `#${SearchScope.SEARCH_PARAM}=${value} `,
+          `#${SearchScope.SEARCH_PARAM}=`
+        )
+        .replace(/%/g, "%25");
       app.router.replaceHash(newHash);
       return value;
     }

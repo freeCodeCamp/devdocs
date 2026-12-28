@@ -20,6 +20,8 @@ module Docs
         return [] if slug.start_with?('guides/integrations-guide')
 
         at_css('main').css('h2[id], h3[id]').each_with_object [] do |node, entries|
+          # Course promotions ("Learn Astro with …") are asides on many pages
+          next if node.ancestors('aside').any?
           type = node.content.strip
           type.sub!(/\s*#\s*/, '')
           entries << ["#{name}: #{type}", node['id']]

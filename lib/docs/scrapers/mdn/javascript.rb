@@ -1,6 +1,6 @@
 module Docs
   class Javascript < MdnGit
-    # release = '2026-09-14'
+    # release = '2026-12-23'
     self.name = 'JavaScript'
     self.base_url = 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference'
     self.content_path = 'web/javascript/reference'

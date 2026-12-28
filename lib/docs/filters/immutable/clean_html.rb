@@ -2,20 +2,22 @@ module Docs
   class Immutable
     class CleanHtmlFilter < Filter
       def call
-        @doc = at_css('div')
-        css('#algolia-autocomplete', '#algolia-docsearch').remove
+        css('.doc-breadcrumb', 'template', '.anchorLink').remove
 
-        css('section', 'span', 'div[data-reactid]').each do |node|
-          node.before(node.children).remove
+        at_css('h1').content = 'Immutable.js' if root_page?
+
+        # Member headings: <div id="set()"><h3><a>set()</a></h3></div>
+        css('div[id] > h3').each do |node|
+          node['id'] = node.parent['id']
+          node.content = node.content.strip
+          node.parent.before(node.parent.children).remove
         end
 
-        css('.codeBlock').each do |node|
-          node.name = 'pre'
+        css('pre').each do |node|
           node.content = node.content
-          node['data-language'] = 'ts'
+          node['data-language'] = 'typescript'
         end
 
-        css('*[data-reactid]').remove_attr('data-reactid')
         css('a[target]').remove_attr('target')
         css('*[class]').remove_attr('class')
 

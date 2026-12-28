@@ -4,9 +4,18 @@ module Docs
     class CleanHtmlFilter < Filter
       def call
 
-        # set ids
-        css('h3 a:first-of-type, h4 a:first-of-type').each { |node|
-          node.parent["id"] =  node["id"]
+        css('.header-anchor', 'button.copy', 'span.lang').remove
+
+        # set ids (older pages had them on an anchor inside the heading)
+        css('h3 a[id]:first-of-type, h4 a[id]:first-of-type').each { |node|
+          node.parent["id"] ||= node["id"]
+        }
+
+        css('div[class*="language-"]').each { |node|
+          pre = node.at_css('pre')
+          next node.remove unless pre
+          pre.content = pre.content
+          node.replace(pre)
         }
 
         # set highlighting language

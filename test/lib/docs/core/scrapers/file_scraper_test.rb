@@ -1,3 +1,4 @@
+require 'tmpdir'
 require_relative '../../../../test_helper'
 require_relative '../../../../../lib/docs'
 
@@ -33,6 +34,76 @@ class FileScraperTest < Minitest::Spec
     it "returns the directory at docs/[slug]" do
       assert_equal File.join(ROOT_PATH, 'docs', 'scraper'), scraper.source_directory
       assert_equal File.join(ROOT_PATH, 'docs', 'scraper~version'), versioned_scraper.source_directory
+    end
+  end
+
+  describe "#refresh_source" do
+    class DownloadingScraper < Scraper
+      attr_accessor :download
+
+      private
+
+      def download_source
+        download.call(source_directory)
+      end
+    end
+
+    let :directory do
+      File.join(@tmp, 'source')
+    end
+
+    let :file do
+      File.join(directory, 'index.html')
+    end
+
+    let :downloading_scraper do
+      DownloadingScraper.new
+    end
+
+    before do
+      @tmp = Dir.mktmpdir
+      FileUtils.mkpath(directory)
+      File.write(file, 'old')
+    end
+
+    after do
+      FileUtils.rm_rf(@tmp)
+    end
+
+    def refresh(scraper, &download)
+      stub(scraper).source_directory { directory }
+      scraper.download = download if download
+      scraper.refresh_source
+    end
+
+    it "replaces the source with a new download" do
+      refresh(downloading_scraper) do |path|
+        FileUtils.mkpath(path)
+        File.write(File.join(path, 'index.html'), 'new')
+      end
+      assert_equal 'new', File.read(file)
+      assert_equal ['source'], Dir.children(@tmp)
+    end
+
+    it "restores the source when the download fails" do
+      assert_raises(IOError) do
+        refresh(downloading_scraper) do |path|
+          FileUtils.mkpath(path)
+          raise IOError
+        end
+      end
+      assert_equal 'old', File.read(file)
+      assert_equal ['source'], Dir.children(@tmp)
+    end
+
+    it "restores the source when nothing was downloaded" do
+      assert_raises(Docs::SetupError) { refresh(downloading_scraper) { false } }
+      assert_equal 'old', File.read(file)
+    end
+
+    it "leaves a source that has to be put in place by hand alone" do
+      refresh(scraper)
+      assert_equal 'old', File.read(file)
     end
   end
 

@@ -3,7 +3,7 @@ module Docs
     self.name = 'Nokogiri'
     self.slug = 'nokogiri'
     self.type = 'rdoc'
-    self.release = '1.19.4'
+    self.release = '1.20.0'
     self.base_url = 'https://nokogiri.org/rdoc/'
     self.root_path = 'index.html'
 

@@ -2,41 +2,21 @@ module Docs
   class Handlebars
     class CleanHtmlFilter < Filter
       def call
-        # Remove the t-shirt shop advertisement
-        css('#callout').remove
+        css('.header-anchor', 'button.copy', 'span.lang', 'script', 'style').remove
+        css('h1, h2, h3, h4').each { |node| node.content = node.content.remove("​").strip }
 
-        # The title filter is used to add titles to pages without one, remove original headers
-        css('h1').remove
-
-        # Remove the link to the issue tracker
-        css('.issue-tracker').remove
-
-        css('pre').each do |node|
-          # Remove nested nodes inside pre tags
-          node.content = node.content
-
-          # Add syntax highlighting
-          node['data-language'] = 'html'
+        css('div[class*="language-"]').each do |node|
+          pre = node.at_css('pre')
+          next node.remove unless pre
+          language = node['class'][/language-(\w+)/, 1]
+          pre['data-language'] = { 'js' => 'javascript', 'hbs' => 'handlebars' }.fetch(language, language)
+          pre.content = pre.content
+          pre.remove_attribute('class')
+          node.replace(pre)
         end
 
-        # Transform 'Learn More' links to headers in the "Getting Started" part of the homepage
-        # If this step is skipped, that section looks cluttered with 4 sub-sections without any dividers
-        css('#getting-started + .contents a.more-info').each do |node|
-          clone = node.clone
-
-          # Move it to the top of the sub-section
-          node.parent.prepend_child(clone)
-
-          # Turn it into a header
-          clone.name = 'h3'
-
-          # Remove the "Learn More: " part
-          clone.content = clone.content[12..-1]
-        end
-
-        # Remove class attributes from div elements to reduce file size
-        css('div').remove_attr('class')
-
+        css('[tabindex]').remove_attribute('tabindex')
+        css('[style]').remove_attribute('style')
         doc
       end
     end

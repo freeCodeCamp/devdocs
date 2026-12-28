@@ -13,6 +13,13 @@ class ApplyBaseUrlFilterTest < Minitest::Spec
     end
   end
 
+  context "when <base> is empty" do
+    it "does nothing" do
+      @body = make_body '', link_to('test')
+      assert_equal link_to('test'), filter_output.at_css('body').inner_html
+    end
+  end
+
   context "when <base> is '/base/'" do
     it "rewrites relative urls" do
       @body = make_body '/base/', link_to('path#frag')
@@ -57,6 +64,30 @@ class ApplyBaseUrlFilterTest < Minitest::Spec
     it "doesn't rewrite data urls" do
       @body = make_body '/base/', '<img src="data:image/gif;base64,aaaa">'
       assert_equal '<img src="data:image/gif;base64,aaaa">', filter_output.at_css('body').inner_html
+    end
+  end
+
+  context "when <base> is '/base/page'" do
+    it "rewrites relative urls against the parent directory" do
+      @body = make_body '/base/page', link_to('path#frag')
+      assert_equal link_to('/base/path#frag'), filter_output.at_css('body').inner_html
+    end
+
+    it "rewrites dot-relative urls against the parent directory" do
+      @body = make_body '/base/page', link_to('../path')
+      assert_equal link_to('/base/../path'), filter_output.at_css('body').inner_html
+    end
+
+    it "keeps the page in query-only and empty urls" do
+      @body = make_body '/base/page', link_to('?query') + link_to('')
+      assert_equal link_to('/base/page?query') + link_to('/base/page'), filter_output.at_css('body').inner_html
+    end
+  end
+
+  context "when <base> is a host without a path" do
+    it "rewrites relative urls against the root" do
+      @body = make_body 'https://example.com', link_to('path')
+      assert_equal link_to('https://example.com/path'), filter_output.at_css('body').inner_html
     end
   end
 

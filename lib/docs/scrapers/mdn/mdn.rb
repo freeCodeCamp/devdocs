@@ -18,12 +18,21 @@ module Docs
     }
 
     options[:attribution] = <<-HTML
-      &copy; 2005&ndash;2025 MDN contributors.<br>
+      &copy; 2005&ndash;2026 MDN contributors.<br>
       Licensed under the Creative Commons Attribution-ShareAlike License v2.5 or later.
     HTML
 
     def get_latest_version(opts)
       get_latest_github_commit_date('mdn', 'content', opts)
+    end
+
+    private
+
+    # MDN's renderer leaves empty "<?>" markers behind. Browsers take them for
+    # comments, but libxml2 for text, which shows up as a stray ">".
+    def parse(response)
+      response.body.gsub! '<?>', ''
+      super
     end
   end
 end

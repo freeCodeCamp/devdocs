@@ -35,6 +35,11 @@ module Docs
           end
         end
 
+        # The docstrings are prose, which Prism would highlight as code
+        css('pre:not(#var-docstr):not(#namespace-docstr):not(#proto-docstr)').each do |node|
+          node['data-language'] = 'clojure'
+        end
+
         css('hr', 'br:first-child', 'pre + br', 'h1 + br', 'h2 + br', 'h3 + br', 'p + br', 'br + br').remove
 
         doc

@@ -21,6 +21,27 @@ The process for updating docs is as follows:
 - Push to GitHub to [deploy the app](#deploying-devdocs) and verify that everything works in production.
 - Run `thor docs:clean` (documented below).
 
+### Checking an update against the previous version
+
+A scraper can silently break when the upstream markup changes: the generation succeeds, but entries or pages go missing. Before bumping a version, keep the currently published build as a baseline and compare the new build against it.
+
+1. Find outdated docs: `thor docs:outdated [doc]...` (or the latest [versions report](https://github.com/freeCodeCamp/devdocs/issues?q=Documentation+versions+report+is%3Aissue+author%3Adevdocs-bot+sort%3Acreated-desc)). Note that the command takes scraper names (`jquery_core`), not slugs (`jquery`).
+2. Download the published build into `tmp/baseline/<path>` (this leaves `public/docs` untouched): `thor docs:baseline --rclone jquery_core`.
+3. Make sure that the site documents the new version: some lag behind the release, and some pages are no longer updated at all. Then bump `self.release` (and check attribution, icons and links, see [CONTRIBUTING.md](../.github/CONTRIBUTING.md#updating-existing-documentations)).
+4. Generate and package: `thor docs:generate jquery_core --force --package --fresh` (`--fresh` fetches the pages again rather than reusing the responses cached by an earlier run, and downloads the source again for the file scrapers that can; a source you [put in place by hand](./file-scrapers.md) has to be replaced by hand). `thor docs:upload` needs the package; `thor docs:package jquery_core` creates it afterwards.
+5. Compare: `thor docs:compare jquery_core`. It prints the number of entries, types and pages before and after, how many pages have changed content, the type counts that changed, and the entries and pages that were added or removed. It fails if entries, types or pages drop by more than 5% (`--threshold`) or if a type disappears.
+
+   `thor docs:update --rclone jquery_core` does steps 2, 4 and 5 in one go, after the bump. A version that hasn't been published yet is generated without a comparison. To get one, copy the baseline of the previous version (`cp -R tmp/baseline/ruby~4.0 tmp/baseline/ruby~4.1`) and run `thor docs:compare ruby@4.1`.
+
+   Read the list of removed pages even if the comparison passes, as a few missing pages stay below the threshold. Open them on the live site: if a page is gone, upstream removed it; if it's still there, either its download failed (generate again) or nothing links to it anymore (add it to `initial_paths`).
+
+   Also investigate if many entries are renamed. Growth is usually fine (new APIs), but check that new entries are real and not navigation/boilerplate. Spot-check a few pages in the app (`rackup`) for rendering issues.
+
+6. If the diff is explained by upstream changes, commit with `thor docs:commit <doc>`; otherwise fix the scraper/filters and go back to step 4.
+7. After all updates: `thor docs:upload --rclone <doc>...` (or `--packaged` for all packaged docs), deploy, then `thor docs:clean` (cached responses) and `rm -rf tmp/baseline`.
+
+To update many docs, bump them all and run several `thor docs:update` processes side by side, each with a few docs of its own. Put the slow and rate-limited ones in different processes, and keep to about four: the caches and builds take up a lot of disk space. Commit each doc separately.
+
 Note: changes to `public/docs/docs.json` should never be committed. This file reflects which documentations have been downloaded or generated locally, which is always none on a fresh `git clone`.
 
 ## Setup requirements
@@ -66,6 +87,8 @@ In addition to the [publicly-documented commands](https://github.com/freeCodeCam
   For the command to work, you must have the AWS CLI configured as indicated above.
 
   **Important:** the app should always be deployed immediately after this command has finished running. Do not run this command unless you are able and ready to deploy DevDocs.
+
+  After syncing, the `meta.json` of each documentation is read back from S3 and compared with the local file. Once uploaded and verified, the packages are deleted (packages of documentations that failed to upload or verify are kept, and the command exits with an error).
 
   To upload all documentations that are packaged on your computer, run `thor docs:upload --packaged`.
   To test your configuration and the effect of this command without uploading anything, pass the `--dryrun` option.

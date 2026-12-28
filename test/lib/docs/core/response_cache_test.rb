@@ -70,6 +70,18 @@ class DocsResponseCacheTest < Minitest::Spec
         { 'name' => 'Content-Type', 'value' => 'text/html' }
     end
 
+    it "stores non-ASCII header values" do
+      response = Typhoeus::Response.new(
+        code: 200,
+        headers: { 'X-Olaf' => "\xE2\x9B\x84".b },
+        body: '<html></html>',
+        effective_url: 'http://example.com/page',
+        return_code: :ok
+      ).tap { |response| response.extend Docs::Response }
+      cache.set request, response
+      assert_equal "\u26C4", cache.get(request).headers['X-Olaf']
+    end
+
     it "base64-encodes bodies that aren't valid UTF-8" do
       response.options[:body] = "\xC3<html>".b
       cache.set request, response
@@ -103,6 +115,42 @@ class DocsResponseCacheTest < Minitest::Spec
       cache.set request, response
       File.binwrite cache.path_for(request), 'garbage'
       assert_nil cache.get(request)
+    end
+  end
+
+  describe "#size" do
+    it "counts the stored responses" do
+      assert_equal 0, cache.size
+      cache.set request, response
+      assert_equal 1, cache.size
+    end
+  end
+
+  describe "#fetched_since" do
+    it "returns nil when nothing is stored" do
+      assert_nil cache.fetched_since
+    end
+
+    it "returns when the oldest response was stored" do
+      cache.set request, response
+      File.utime Time.at(0), Time.at(0), cache.path_for(request)
+      assert_equal Time.at(0), cache.fetched_since
+    end
+  end
+
+  describe "#clear" do
+    it "deletes the stored responses" do
+      cache.set request, response
+      cache.clear
+      assert_nil cache.get(request)
+      assert_equal 0, cache.size
+    end
+
+    it "stores responses again afterwards" do
+      cache.set request, response
+      cache.clear
+      cache.set request, response
+      assert_equal 1, cache.size
     end
   end
 

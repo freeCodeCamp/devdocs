@@ -68,8 +68,26 @@ export class Shortcuts extends Events {
     return app.settings.get("spaceTimeout");
   }
 
+  /**
+   * @param {ShortcutEvent["target"]} target
+   * @returns {boolean} Whether space scrolls the page rather than being typed:
+   *   only in the search field, and not while the user is typing.
+   */
+  spaceScrollsFrom(target) {
+    return (
+      target.type === "search" &&
+      !!this.spaceScroll() &&
+      (!this.lastKeypress ||
+        this.lastKeypress < Date.now() - Number(this.spaceTimeout()) * 1000)
+    );
+  }
+
   /** @param {ShortcutEvent} event */
   onKeydown(event) {
+    // Some IMEs end composition just before the final keydown (keyCode 229).
+    if (event.isComposing || event.keyCode === 229) {
+      return;
+    }
     const result = (() => {
       if (event.ctrlKey || event.metaKey) {
         if (!event.altKey) {
@@ -114,12 +132,13 @@ export class Shortcuts extends Events {
    * @returns {unknown} `false` to swallow the event; anything else lets it through.
    */
   handleKeydownEvent(event, _force) {
-    if (
-      !_force &&
-      ARROW_KEYS.includes(event.key) &&
-      this.swapArrowKeysBehavior()
-    ) {
-      return this.handleKeydownAltEvent(event, true);
+    if (!_force && ARROW_KEYS.includes(event.key)) {
+      if (event.target.type === "number" || event.target.type === "radio") {
+        return;
+      }
+      if (this.swapArrowKeysBehavior()) {
+        return this.handleKeydownAltEvent(event, true);
+      }
     }
 
     if (!event.target.form && ALPHANUMERIC_KEY.test(event.key)) {
@@ -139,12 +158,7 @@ export class Shortcuts extends Events {
         this.trigger("escape");
         return false;
       case " ":
-        if (
-          event.target.type === "search" &&
-          this.spaceScroll() &&
-          (!this.lastKeypress ||
-            this.lastKeypress < Date.now() - Number(this.spaceTimeout()) * 1000)
-        ) {
+        if (this.spaceScrollsFrom(event.target)) {
           this.trigger("pageDown");
           return false;
         }
@@ -266,8 +280,11 @@ export class Shortcuts extends Events {
 
     switch (event.key) {
       case " ":
-        this.trigger("pageUp");
-        return false;
+        if (!event.target.form || this.spaceScrollsFrom(event.target)) {
+          this.trigger("pageUp");
+          return false;
+        }
+        break;
       case "ArrowUp":
         if (!getSelection()?.toString()) {
           this.trigger("altUp");
@@ -342,6 +359,9 @@ export class Shortcuts extends Events {
         return false;
       case "KeyS":
         this.trigger("altS");
+        return false;
+      case "Slash":
+        this.trigger("altSlash");
         return false;
     }
   }

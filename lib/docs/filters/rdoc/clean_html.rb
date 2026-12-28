@@ -20,8 +20,8 @@ module Docs
       def other
         css('hr').remove
 
-        # Remove paragraph/up links
-        css('h1 > span', 'h2 > span', 'h3 > span', 'h4 > span', 'h5 > span', 'h6 > span').remove
+        # Remove paragraph/up links, but not the title RDoc 8+ wraps in spans
+        css('h1 > span:not(.page-title-kind):not(.page-title-name)', 'h2 > span', 'h3 > span', 'h4 > span', 'h5 > span', 'h6 > span').remove
 
         # Move id attributes to headings
         css('.method-detail').each do |node|

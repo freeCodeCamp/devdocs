@@ -2,52 +2,25 @@ module Docs
   class Phaser
     class CleanHtmlFilter < Filter
       def call
-        title = at_css('h1')
+        heading = at_css('h1')
+        heading.content = 'Phaser' if root_page?
+        @doc = at_css('article [class*="Prose_prose"]')
+        doc.prepend_child(heading)
 
-        if root_page?
-          @doc = at_css('#docs-index')
+        css('.hash-link', 'button', 'svg').remove
 
-          # Remove first paragraph (old doc details)
-          at_css('table').remove
+        # "static", "protected", etc.
+        css('.scope').each { |node| node.replace("<code>#{node.content.strip}</code> ") }
 
-          title.content = 'Phaser'
-        else
-          @doc = at_css('#docs')
-
-          # Remove useless markup
-          css('section > article').each do |node|
-            node.parent.replace(node.children)
-          end
-
-          css('dt > h4').each do |node|
-            dt = node.parent
-            dd = dt.next_element
-            dt.before(node).remove
-            dd.before(dd.children).remove
-          end
-
-          css('> div', '> section').each do |node|
-            node.before(node.children).remove
-          end
-
-          css('h3.subsection-title').each do |node|
-            node.name = 'h2'
-          end
-
-          css('h4.name').each do |node|
-            node.name = 'h3'
-          end
-        end
-
-        doc.child.before(title)
-
-        # Clean code blocks
-        css('pre > code').each do |node|
-          node.before(node.children).remove
-        end
+        css('.table-scroll').each { |node| node.replace(node.children) }
 
         css('pre').each do |node|
           node['data-language'] = 'javascript'
+          node.content = node.content
+        end
+
+        css('*').each do |node|
+          %w(style class target rel).each { |name| node.remove_attribute(name) }
         end
 
         doc
