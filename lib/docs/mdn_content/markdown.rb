@@ -90,9 +90,9 @@ module Docs
 
       # kramdown makes a table of any line with a pipe, such as a link to
       # "Understanding WCAG | W3C", and leaves the markdown in HTML alone, of
-      # which MDN has some in <details>.
+      # which MDN has some in <details> and in its lists of pages.
       def self.normalize_line(line)
-        line.sub(/\A<details\b/, '\0 markdown="1"')
+        line.sub(/\A<(?:details\b|div(?= class="index"))/, '\0 markdown="1"')
             .gsub(LINK_LABEL) { |label| label.gsub(PIPE) { $1 || '\|' } }
       end
 

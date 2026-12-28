@@ -31,6 +31,15 @@ class MdnContentMarkdownTest < Minitest::Test
     refute_includes html, 'markdown='
   end
 
+  def test_render_renders_the_markdown_in_a_list_of_pages
+    html = render("<div class=\"index\">\n\n### Basics\n\n- [a](/a)\n\n</div>\n\n## Next\n")
+
+    assert_includes html, '<h3>Basics</h3>'
+    assert_includes html, '<li><a href="/a">a</a></li>'
+    assert_includes html, '<h2>Next</h2>'
+    refute_includes html, 'markdown='
+  end
+
   def test_render_renders_the_code_fences_in_a_note
     html = render("> [!WARNING]\n> Don't:\n>\n> ```js example-bad\n> // [a | b](c)\n> <details>\n> ```\n>\n> Text\n")
 
