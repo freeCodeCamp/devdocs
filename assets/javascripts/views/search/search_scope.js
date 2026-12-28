@@ -87,9 +87,12 @@ export class SearchScope extends View {
 
   /** Applies the scope encoded in the URL hash, if there is one. */
   searchUrl() {
-    const value = this.extractHashValue();
-    if (value) {
+    const value = this.getHashValue();
+    if (value && !this.doc) {
       this.search(value, true);
+      if (this.doc) {
+        this.extractHashValue();
+      }
     }
   }
 
@@ -135,6 +138,7 @@ export class SearchScope extends View {
    * @param {Doc} doc
    */
   redirectToDoc(doc) {
+    this.extractHashValue();
     const { hash } = location;
     app.router.replaceHash("");
     location.assign(doc.fullPath() + hash);
