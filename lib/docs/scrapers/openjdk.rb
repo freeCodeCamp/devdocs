@@ -70,7 +70,7 @@ module Docs
     OLDFILTERS = ['openjdk/entries', 'openjdk/clean_html']
 
     version '11' do
-      self.release = '11.0.11'
+      self.release = '11.0.24'
       self.root_path = 'index.html'
       self.base_url = 'https://docs.oracle.com/en/java/javase/11/docs/api/'
 
