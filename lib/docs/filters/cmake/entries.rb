@@ -20,6 +20,7 @@ module Docs
         'prop_fs' => 'Properties: File Sets',
         'prop_gbl' => 'Properties of Global Scope',
         'prop_inst' => 'Properties: Installed Files',
+        'prop_rule' => 'Properties: Rules',
         'prop_sf' => 'Properties: Source Files',
         'prop_test' => 'Properties: Tests',
         'prop_tgt' => 'Properties: Targets',
