@@ -229,17 +229,23 @@ export class DocPicker extends View {
           if (target.classList.contains(ListFold.activeClass)) {
             this.listFold.close(target);
           }
-          let prev = target.previousElementSibling;
+          // The rows the filter hides can't take the focus. Above the first
+          // row is the header, with the filter.
+          let prev = /** @type {HTMLElement} */ (target.previousElementSibling);
           while (
-            prev.tagName !== "LABEL" &&
-            !prev.classList.contains(ListFold.targetClass)
+            prev.hidden ||
+            (prev.tagName !== "LABEL" &&
+              !prev.classList.contains(ListFold.targetClass) &&
+              !prev.classList.contains("_list-picker-head"))
           ) {
-            prev = prev.previousElementSibling;
+            prev = /** @type {HTMLElement} */ (prev.previousElementSibling);
           }
-          if (prev.classList.contains(ListFold.activeClass)) {
+          if (prev.classList.contains("_list-picker-head")) {
+            prev = $.makeArray($$("input", prev)).pop();
+          } else if (prev.classList.contains(ListFold.activeClass)) {
             prev = $.makeArray($$("input", prev.nextElementSibling)).pop();
           }
-          this.delay(() => /** @type {HTMLElement} */ (prev).focus());
+          this.delay(() => prev.focus());
         } else {
           if (!target.classList.contains(ListFold.activeClass)) {
             this.listFold.open(target);
