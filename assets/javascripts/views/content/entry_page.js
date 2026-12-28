@@ -357,12 +357,16 @@ export class EntryPage extends View {
     }
   }
 
-  /** Keeps the rendered page in memory, evicting the oldest. */
+  /**
+   * Keeps the rendered page in memory, evicting the oldest. The load error is
+   * left out, so that coming back to the entry tries to load it again.
+   */
   cache() {
     let path;
     if (
       this.xhr ||
       !this.entry ||
+      this.hasClass(this.statics().errorClass) ||
       this.cacheMap[(path = this.entry.filePath())]
     ) {
       return;
