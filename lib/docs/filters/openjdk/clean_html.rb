@@ -7,13 +7,27 @@ module Docs
       def call
         css('.topNav', '.subNav', '.bottomNav', '.legalCopy', 'noscript', '.subTitle', 'hr').remove
 
-        # Javadoc can emit several aliases for one method. Keep them through
-        # the text filter, which removes empty elements.
+        # Preserve internal fragment links
+        # Transform <a name="foo"><!-- --></a><bar>text</bar>
+        #      into <bar id="foo">text</bar>
+        # Javadoc can emit several anchors for one method. The others go inside
+        # its heading, with a zero width space to keep them from being removed
+        # with the empty elements.
         css('a[name]', 'a[id]').each do |node|
           next unless node.children.all?(&:blank?)
 
-          node['id'] ||= node['name']
-          node.content = "\u200B"
+          id = node['id'] || node['name']
+          target = node.next_element
+          target = target.next_element while target && target.name == 'a' && target.children.all?(&:blank?)
+          node.remove
+          next unless target
+
+          if target['id']
+            heading = target.at_css('h2, h3, h4') || target
+            heading.prepend_child(%(<a id="#{CGI.escapeHTML(id)}">\u200B</a>)) unless target['id'] == id
+          else
+            target['id'] = id
+          end
         end
 
         # Remove superfluous content on package pages

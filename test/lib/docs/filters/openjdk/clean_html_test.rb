@@ -36,4 +36,13 @@ class OpenjdkCleanHtmlFilterTest < Minitest::Spec
     assert rendered_html.at_css('[id="add(E)"]')
     assert rendered_html.at_css('#method-details')
   end
+
+  it 'moves a single anchor to the element that follows' do
+    context[:version] = '8'
+    context[:base_url] = 'https://docs.oracle.com/javase/8/docs/api/'
+    context[:url] = 'https://docs.oracle.com/javase/8/docs/api/java/util/List.html'
+    @body = '<a name="method.summary"></a><h3>Method Summary</h3>'
+
+    assert_equal '<h2 id="method.summary">Methods</h2>', rendered_html.at_css('h2').to_html
+  end
 end
