@@ -49,7 +49,8 @@ module Docs
       def additional_entries
         return [] unless slug.start_with?('module/')
 
-        css('dt.sig-object.cmake[id]').filter_map do |node|
+        # e.g. "command:find_package_check_version"
+        css('dt[id*=":"]').filter_map do |node|
           kind, name = node['id'].split(':', 2)
           next if name.blank?
 

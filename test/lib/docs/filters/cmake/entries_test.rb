@@ -15,7 +15,7 @@ class CmakeEntriesFilterTest < Minitest::Spec
         <dt class="sig sig-object cmake" id="command:find_package_check_version">
           <code>find_package_check_version</code>
         </dt>
-        <dt class="sig sig-object cmake" id="variable:PACKAGE_FOUND">PACKAGE_FOUND</dt>
+        <dt id="variable:PACKAGE_FOUND">PACKAGE_FOUND</dt>
         <dt class="sig sig-object cmake">Unanchored signature</dt>
         <dt id="version">Version</dt>
       </dl>
