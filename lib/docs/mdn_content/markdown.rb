@@ -40,7 +40,12 @@ module Docs
       NOLINT = '-nolint'
       NOT_A_LANGUAGE = %w(plain none text unix)
 
-      OPENING_FENCE = /\A([ ]{0,3})([~`]{3,})[ \t]*(\S[^\n]*)?\n?\z/
+      OPENING_FENCE = /\A((?:[ ]{0,3}>)*[ ]{0,3})([~`]{3,})[ \t]*(\S[^\n]*)?\n?\z/
+
+      LINK_LABEL = /\[[^\[\]]*\](?=\()/
+
+      # A code span or an escape, or else a pipe.
+      PIPE = /(`[^`]*`|\\.)|\|/
 
       # A macro call and what it's held out of the parser's reach as, which is
       # a word markdown has no reason to touch.
@@ -49,7 +54,8 @@ module Docs
 
       def self.render(source)
         macros = []
-        source = normalize_fences(source).gsub(MACRO) { |macro| "kumascript#{macros.push(macro).size - 1}kumascript" }
+        source = source.gsub(MACRO) { |macro| "kumascript#{macros.push(macro).size - 1}kumascript" }
+        source = normalize(source)
 
         # kramdown edits the options it's handed, hence the copy.
         html = Kramdown::Document.new(source, OPTIONS.deep_dup).to_html
@@ -66,7 +72,7 @@ module Docs
       # them with the role they play in the page as well — "js example-bad",
       # "js interactive-example" — which kramdown doesn't expect, and which
       # makes it miss the fence altogether.
-      def self.normalize_fences(source)
+      def self.normalize(source)
         closing = nil
 
         source.lines.map! do |line|
@@ -74,12 +80,20 @@ module Docs
             closing = nil if line.match?(closing)
             line
           elsif (fence = line.match(OPENING_FENCE))
-            closing = /\A[ ]{0,3}#{fence[2]}#{fence[2][0]}*[ \t]*\n?\z/
+            closing = /\A(?:[ ]{0,3}>)*[ ]{0,3}#{fence[2]}#{fence[2][0]}*[ \t]*\n?\z/
             "#{fence[1]}#{fence[2]}#{language(fence[3])}\n"
           else
-            line
+            normalize_line(line)
           end
         end.join
+      end
+
+      # kramdown makes a table of any line with a pipe, such as a link to
+      # "Understanding WCAG | W3C", and leaves the markdown in HTML alone, of
+      # which MDN has some in <details>.
+      def self.normalize_line(line)
+        line.sub(/\A<details\b/, '\0 markdown="1"')
+            .gsub(LINK_LABEL) { |label| label.gsub(PIPE) { $1 || '\|' } }
       end
 
       def self.language(info)
