@@ -1,18 +1,4 @@
 module Docs
-  class EntryIndex
-    def types_as_json
-      @types.values
-        .sort_by { |type| natural_sort_key(type.name) }
-        .map(&:as_json)
-    end
-
-    def natural_sort_key(name)
-      name.downcase.scan(/\d+|\D+/).map do |part|
-        part.match?(/\A\d+\z/) ? [0, part.to_i] : [1, part]
-      end
-    end
-  end
-
   class Laravel
     class EntriesFilter < Docs::EntriesFilter
       def get_name
@@ -26,31 +12,9 @@ module Docs
       end
 
       def get_type
-        if docs_page? and (version.to_i > 5 or is_version_5)
-          guide_sections = css(".docs_sidebar > ul > li")
-          active_link = guide_sections.at_css("li.active a")
+        return guide_type unless api_page?
 
-          active_section = active_link.ancestors('li.sub--on')
-          index = guide_sections.index(active_section.first)
-
-          heading = active_section.at_css('> h2')
-
-          return heading ? "Guides: #{index} - #{heading.content.strip}" : 'Guides'
-        end
-
-        if docs_page? and (version === "4.2")
-          guide_sections = css(".docs_sidebar > ul > li")
-          active_link = guide_sections.at_css("ul > li > a[href$='#{result[:path]}']")
-
-          active_section = active_link.ancestors('li')
-          index = guide_sections.index(active_section.last)
-
-          heading = active_section.at_css('> h2')
-
-          return heading ? "Guides: #{index} - #{heading.content.strip}" : 'Guides'
-        end
-
-        type = slug.remove(%r{api/[1-9]?\d.[0-9x]/}).remove('Illuminate/').remove(/\/\w+?\z/).gsub('/', '\\')
+        type = slug.remove('Illuminate/').remove(/\/\w+?\z/).gsub('/', '\\')
 
         if type.end_with?('Console')
           type.split('\\').first
@@ -79,19 +43,20 @@ module Docs
       end
 
       def api_page?
-        current_url.origin.start_with?('https://api.laravel.com')
-      end
-
-      def docs_page?
-        current_url.origin.start_with?('https://laravel.com')
+        current_url.host == 'api.laravel.com'
       end
 
       def include_default_entry?
         !subpath.end_with?('classes.html')
       end
 
-      def is_version_5
-        version.match?(/5\.[0-8]/)
+      private
+
+      # The sections of the sidebar, e.g. "Guides: The Basics".
+      def guide_type
+        link = css('aside nav li li a').find { |node| node['href'].split('/').last == slug.split('/').last }
+        heading = link && link.ancestors('li').last.at_css('> h2')
+        heading ? "Guides: #{heading.content.strip}" : 'Guides'
       end
     end
   end

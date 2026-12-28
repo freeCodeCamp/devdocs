@@ -2,23 +2,22 @@ module Docs
   class Laravel
     class CleanHtmlFilter < Filter
       def call
-        if base_url.origin.start_with?('https://api.laravel.com')
+        if current_url.host == 'api.laravel.com'
           api
         else
           other
         end
 
         # Remove code highlighting
-        css('pre > code').each do |node|
-          if node['data-lang'].eql?('nothing')
-            # Ignore 'nothing' language
-          else
-            node.parent['data-language'] = node['data-lang']
-          end
+        css('pre .line-number').remove
+        css('pre').each do |node|
+          # The code is there twice, for the light and the dark theme.
+          next unless code = node.at_css('> code')
+          lines = code.css('.line')
+          node['data-language'] = code['data-lang'] if code['data-lang'] && !%w(nothing text).include?(code['data-lang'])
           # Prism uses `\n` to determine lines. Otherwise the lines will be
           # compacted.
-          node.parent.content = node.css('.line').map(&:content).join("\n")
-          node.remove
+          node.content = lines.any? ? lines.map(&:content).join("\n") : code.content
         end
 
         doc
@@ -64,6 +63,25 @@ module Docs
 
       def other
         @doc = at_css('#main-content')
+
+        # Turn the callouts into quotes. The color of the icon sets the tips apart
+        # from the warnings.
+        css('div.callout').each do |node|
+          icon = node.at_css('svg').parent
+          node['class'] = icon['class'].include?('#8D54C5') ? 'tip' : ''
+          node.name = 'blockquote'
+          icon.remove
+          node.children = node.at_css('> div').children
+        end
+
+        # Show the tabs below each other.
+        css('.tabbed-code-body > [data-tab]').each do |node|
+          node.before(%(<p><strong>#{CGI.escapeHTML(node['data-tab'])}</strong></p>))
+        end
+        css('.tabbed-code-nav').remove
+        css('.code-container', '.tabbed-code', '.tabbed-code-body').each do |node|
+          node.before(node.children).remove
+        end
 
         # Clean up headings
         css('h2 > a').each do |node|
