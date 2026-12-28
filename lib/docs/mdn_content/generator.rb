@@ -82,10 +82,16 @@ module Docs
       # Everything MDN puts above the content of a page: its title, how widely
       # available the feature is, and whether it should be used at all.
       def header(page)
-        html = +%(<h1>#{escape page.title}</h1>)
+        html = +%(<h1>#{title page}</h1>)
         html << baseline(page.browser_compat.first).to_s
         page.status.each { |status| html << note_card(*STATUSES[status]) if STATUSES.key?(status) }
         html
+      end
+
+      # The titles are markdown, of which they only use the code spans, e.g.
+      # "`letter-spacing` CSS property".
+      def title(page)
+        escape(page.title).gsub(/`([^`]+)`/, '<code>\1</code>')
       end
 
       def note_card(name, title, text)
