@@ -25,9 +25,18 @@ module Docs
           node.replace node.children
         end
 
+        # A keyword that's documented in several sections has the same anchor in each of them.
+        # Its permalink includes the section, e.g. "5.2-ssl".
+        ids = Set.new
         css('.keyword').each do |node|
-          node['id'] = node.at_css('.anchor')['name']
+          id = node.at_css('.anchor')['name']
+          permalink = node.at_css('a[href^="#"]')
+          id = CGI.unescape(permalink['href'].delete_prefix('#')) if permalink && ids.include?(id)
+          node['id'] = id
+          ids << id
         end
+
+        fix_links
 
         css('.keyword > b', '.keyword > span').each do |node|
           node.content = node.content
@@ -45,6 +54,28 @@ module Docs
         end
 
         doc
+      end
+
+      # The page's links point to empty anchors in front of the headings and keywords, which
+      # get removed with the other empty tags. Point them to the heading or keyword instead.
+      def fix_links
+        targets = {}
+        names = []
+
+        xpath('.//a[@class="anchor"] | .//*[self::h2 or self::h3 or self::h4 or self::h5][@id] | .//*[@class="keyword"]').each do |node|
+          if node.name == 'a'
+            names << node['name']
+          else
+            targets[node['id']] = node['id']
+            names.each { |name| targets[name] ||= node['id'] }
+            names.clear
+          end
+        end
+
+        css('a[href^="#"]').each do |node|
+          id = targets[CGI.unescape(node['href'].delete_prefix('#'))]
+          node['href'] = "##{ERB::Util.url_encode(id)}" if id
+        end
       end
     end
   end
