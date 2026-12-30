@@ -38,6 +38,7 @@ class App < Sinatra::Application
     use HttpsRedirect if production? || test?
 
     set :sentry_dsn, ENV['SENTRY_DSN']
+    set :ga_measurement_id, ENV['GA_MEASUREMENT_ID']
     set :protection, except: [:frame_options, :xss_header]
 
     set :root, Pathname.new(File.expand_path('../..', __FILE__))
@@ -108,7 +109,7 @@ class App < Sinatra::Application
   configure :production do
     set :static, false
     set :docs_origin, '//documents.devdocs.io'
-    set :csp, "default-src 'self' *; script-src 'self' 'nonce-devdocs' https://www.google-analytics.com https://secure.gaug.es https://*.jquery.com; font-src 'none'; style-src 'self' 'unsafe-inline' *; img-src 'self' * data:;"
+    set :csp, "default-src 'self' *; script-src 'self' 'nonce-devdocs' https://www.googletagmanager.com https://secure.gaug.es https://*.jquery.com; font-src 'none'; style-src 'self' 'unsafe-inline' *; img-src 'self' * data:;"
 
     use Rack::ConditionalGet
     use Rack::ETag

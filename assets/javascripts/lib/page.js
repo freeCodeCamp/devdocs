@@ -521,14 +521,12 @@ page.track = function (fn) {
   trackers.push(fn);
 };
 
+/** @returns {boolean} Whether the browser asks not to be tracked. */
+export const trackingRefused = () =>
+  navigator.doNotTrack === "1" || !!navigator.globalPrivacyControl;
+
 var track = function () {
-  if (config.env !== "production") {
-    return;
-  }
-  if (navigator.doNotTrack === "1") {
-    return;
-  }
-  if (navigator.globalPrivacyControl) {
+  if (config.env !== "production" || trackingRefused()) {
     return;
   }
 
@@ -561,8 +559,14 @@ var consentAsked = function () {
 /**
  * Expires the analytics cookies, which are the ones the vendors set with a
  * single leading `_`. The app has none of its own.
+ *
+ * Google Analytics also collects events by itself once it has loaded, and would
+ * set its cookies again, so it is turned off until the next page load.
  */
 export const resetAnalytics = function () {
+  if (config.ga_measurement_id) {
+    window[`ga-disable-${config.ga_measurement_id}`] = true;
+  }
   for (var cookie of document.cookie.split(/;\s?/)) {
     var name = cookie.split("=")[0];
     if (name[0] === "_" && name[1] !== "_") {
