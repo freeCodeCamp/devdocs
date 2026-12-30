@@ -15,6 +15,27 @@ export class Types extends Collection {
     /(^|\()(guides?|tutorials?|reference|book|getting\ started|manual|examples)($|[\):])/i;
   static APPENDIX_RGX = /appendix/i;
 
+  /** @param {unknown[]} [objects] */
+  reset(objects) {
+    super.reset(objects);
+
+    // @GDScript and GDScript both arrive as "gdscript". Keep the first
+    // link working and reserve every original slug before adding suffixes.
+    const next = new Map();
+    for (const { slug } of this.models) next.set(slug, 1);
+    if (next.size === this.models.length) return;
+
+    for (const type of this.models) {
+      const { slug } = type;
+      let suffix = next.get(slug);
+      if (suffix > 1) {
+        while (next.has(`${slug}-${suffix}`)) suffix++;
+        type.slug = `${slug}-${suffix}`;
+      }
+      next.set(slug, suffix + 1);
+    }
+  }
+
   /**
    * Splits the types into guides, regular types and appendices, in that
    * order, dropping any group that ends up empty.
