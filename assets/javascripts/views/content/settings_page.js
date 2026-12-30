@@ -118,7 +118,11 @@ export class SettingsPage extends View {
    * @param {HTMLInputElement} input The file field, reset once the import is done.
    */
   import(file, input) {
-    if (!file || file.type !== "application/json") {
+    // Browsers may give an exported JSON file an empty or generic MIME type.
+    if (
+      !file ||
+      (file.type !== "application/json" && !file.name.toLowerCase().endsWith(".json"))
+    ) {
       new Notif("ImportInvalid", { autoHide: false });
       return;
     }
