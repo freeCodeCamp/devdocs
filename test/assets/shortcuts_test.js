@@ -12,7 +12,7 @@ import { Shortcuts } from "../../assets/javascripts/app/shortcuts.js";
  * @param {Shortcuts} shortcuts
  * @param {string} key
  * @param {KeyboardEventInit} modifiers
- * @param {{ type?: string, form?: object }} [target] The focused element.
+ * @param {{ type?: string, name?: string, form?: object }} [target] The focused element.
  * @returns {boolean} Whether the event was swallowed.
  */
 const press = (shortcuts, key, modifiers, target = {}) => {
@@ -136,10 +136,17 @@ test("shift + space scrolls up only where space scrolls down", () => {
   shortcuts.on("pageUp", () => scrolled++);
 
   const shift = { shiftKey: true };
-  const search = { type: "search", form: {} };
+  const search = { type: "search", name: "q", form: {} };
+  const filter = { type: "search", name: "", form: {} };
   assert.equal(press(shortcuts, " ", shift), true);
+  assert.equal(press(shortcuts, " ", {}, search), true);
   assert.equal(press(shortcuts, " ", shift, search), true);
   assert.equal(scrolled, 2);
+
+  // The documentation filter takes spaces even after a pause.
+  shortcuts.lastKeypress = Date.now() - 1000;
+  assert.equal(press(shortcuts, " ", {}, filter), false);
+  assert.equal(press(shortcuts, " ", shift, filter), false);
 
   // In the middle of typing, it's part of the query.
   shortcuts.lastKeypress = Date.now();
