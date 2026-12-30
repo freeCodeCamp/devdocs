@@ -1,0 +1,41 @@
+@use 'pages/simple';
+
+._quarkus {
+  .colist table {
+    border: 0;
+    margin: .5rem 0;
+
+    td {
+      border: 0;
+      padding: .125rem .375rem .125rem 0;
+      vertical-align: top;
+    }
+
+    td:first-child {
+      font-weight: var(--boldFontWeight);
+      white-space: nowrap;
+    }
+  }
+
+  ._quarkus-build-time {
+    display: inline-block;
+    margin-right: .25rem;
+    padding: 0 .3rem;
+    font-size: .75em;
+    font-weight: var(--boldFontWeight);
+    line-height: 1.4;
+    border-radius: 3px;
+    border: 1px solid var(--contentBorderColor, currentColor);
+    opacity: .8;
+    vertical-align: middle;
+  }
+
+  .title {
+    margin: 1rem 0 .25rem;
+    font-weight: var(--boldFontWeight);
+  }
+
+  table .property-path code {
+    word-break: break-word;
+  }
+}
