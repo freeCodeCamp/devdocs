@@ -50,7 +50,7 @@ export class BasePage extends View {
       this.delay(this.afterRender);
     }
     if (this.highlightNodes.length > 0) {
-      requestAnimationFrame(() => this.paintCode());
+      requestAnimationFrame((timing) => this.paintCode(timing));
     }
   }
 
@@ -94,7 +94,7 @@ export class BasePage extends View {
     }
 
     if (this.highlightNodes.length > 0) {
-      requestAnimationFrame(() => this.paintCode());
+      requestAnimationFrame((timing) => this.paintCode(timing));
     }
     this.previousTiming = timing;
   }
