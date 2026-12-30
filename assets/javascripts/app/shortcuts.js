@@ -1,6 +1,7 @@
 // @ts-check
 
 import { app } from "./app.js";
+import { config } from "./config.js";
 import { Events } from "../lib/events.js";
 import { $ } from "../lib/util.js";
 
@@ -75,7 +76,9 @@ export class Shortcuts extends Events {
    */
   spaceScrollsFrom(target) {
     return (
+      // The documentation filter in Preferences is also a search input.
       target.type === "search" &&
+      target.name === config.search_param &&
       !!this.spaceScroll() &&
       (!this.lastKeypress ||
         this.lastKeypress < Date.now() - Number(this.spaceTimeout()) * 1000)
