@@ -14,8 +14,8 @@ export class Docs extends Collection {
   model() {
     return Doc;
   }
-  static NORMALIZE_VERSION_RGX = /\.(\d)$/;
-  static NORMALIZE_VERSION_SUB = ".0$1";
+  /** Compares the numbers in versions as numbers, so that 21 is above 9. */
+  static VERSION_COLLATOR = new Intl.Collator("en", { numeric: true });
 
   // Load models concurrently.
   // It's not pretty but I didn't want to import a promise library only for this.
@@ -38,21 +38,11 @@ export class Docs extends Collection {
   sort() {
     return this.models.sort((a, b) => {
       if (a.name === b.name) {
-        if (
-          !a.version ||
-          a.version.replace(
-            Docs.NORMALIZE_VERSION_RGX,
-            Docs.NORMALIZE_VERSION_SUB,
-          ) >
-            b.version.replace(
-              Docs.NORMALIZE_VERSION_RGX,
-              Docs.NORMALIZE_VERSION_SUB,
-            )
-        ) {
-          return -1;
-        } else {
-          return 1;
+        // A doc without a version is the latest one.
+        if (!a.version || !b.version) {
+          return Number(!!a.version) - Number(!!b.version);
         }
+        return Docs.VERSION_COLLATOR.compare(b.version, a.version);
       } else if (a.name.toLowerCase() > b.name.toLowerCase()) {
         return 1;
       } else {
