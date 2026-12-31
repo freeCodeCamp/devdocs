@@ -97,7 +97,7 @@ export class Doc extends Model {
    * @returns {string} Where the page's HTML is served from.
    */
   fileUrl(path) {
-    return `${config.docs_origin}${this.fullPath(path)}?${this.mtime}`;
+    return `${config.docs_origin}${encodeURI(this.fullPath(path))}?${this.mtime}`;
   }
 
   /** @returns {string} Where the doc's offline database is served from. */
@@ -139,13 +139,39 @@ export class Doc extends Model {
    * @returns {Entry | undefined}
    */
   findEntryByPathAndHash(path, hash) {
-    const entry = hash && this.entries.findBy("path", `${path}#${hash}`);
+    const find = (/** @type {string} */ candidate) => {
+      const entry = hash && this.entries.findBy("path", `${candidate}#${hash}`);
+      if (entry) {
+        return entry;
+      } else if (candidate === "index") {
+        return this.toEntry();
+      } else {
+        return this.entries.findBy("path", candidate);
+      }
+    };
+
+    const entry = find(path);
     if (entry) {
       return entry;
-    } else if (path === "index") {
-      return this.toEntry();
-    } else {
-      return this.entries.findBy("path", path);
+    }
+
+    // The router decodes percent-escapes in URL paths, whereas some indexes
+    // keep literal percent-encoded filenames (e.g. Godot's `class_%40gdscript`).
+    const encodedPath = path
+      .split("/")
+      .map((segment) => encodeURIComponent(segment))
+      .join("/");
+    if (encodedPath !== path) {
+      const encodedEntry = find(encodedPath);
+      if (encodedEntry) {
+        return encodedEntry;
+      }
+      const lowerEncodedPath = encodedPath.replace(/%[0-9A-F]{2}/g, (match) =>
+        match.toLowerCase(),
+      );
+      if (lowerEncodedPath !== encodedPath) {
+        return find(lowerEncodedPath);
+      }
     }
   }
 
