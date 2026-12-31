@@ -319,6 +319,7 @@ export class DB {
           stores: ["docs", doc.slug],
           mode: "readwrite",
           ignoreError: false,
+          ignoreAbort: false,
         });
       } catch (error) {
         // The object store doesn't exist yet, which happens when the doc was
@@ -338,8 +339,8 @@ export class DB {
         }
         onSuccess();
       };
-      txn.onerror = (event) => {
-        event.preventDefault();
+      txn.onerror = (event) => this.abortOnError(txn, event);
+      txn.onabort = (event) => {
         if (txn.error?.name === "NotFoundError" && _retry) {
           retry();
         } else {
@@ -381,6 +382,7 @@ export class DB {
         stores: ["docs", doc.slug],
         mode: "readwrite",
         ignoreError: false,
+        ignoreAbort: false,
       });
       txn.oncomplete = () => {
         if (this.cachedDocs != null) {
@@ -388,8 +390,8 @@ export class DB {
         }
         onSuccess();
       };
-      txn.onerror = (event) => {
-        event.preventDefault();
+      txn.onerror = (event) => this.abortOnError(txn, event);
+      txn.onabort = (event) => {
         if (txn.error?.name === "NotFoundError" && _retry) {
           this.migrate();
           setTimeout(() => {
@@ -922,6 +924,23 @@ export class DB {
       };
     }
     return txn;
+  }
+
+  /**
+   * Rolls a write back when one of its requests fails, leaving `onabort` as the
+   * one place that reports a failure. It is also where running out of space
+   * ends up, which may only come to light as the transaction is committed, with
+   * no request left to raise an error.
+   *
+   * @param {IDBTransaction} txn
+   * @param {Event} event
+   */
+  abortOnError(txn, event) {
+    event.preventDefault();
+    // Once the transaction is aborting, its pending requests fail with this.
+    if (/** @type {IDBEvent} */ (event).target.error?.name !== "AbortError") {
+      txn.abort();
+    }
   }
 
   /** Deletes the whole database. */
