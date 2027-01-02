@@ -145,6 +145,22 @@ class DocsScraperTest < Minitest::Spec
     end
   end
 
+  describe ".stub" do
+    after do
+      Typhoeus::Expectation.clear
+    end
+
+    it "answers requests to the path with the result of the block" do
+      scraper_class = Class.new Scraper
+      scraper_class.stub('page') { "stub for #{base_url.host}" }
+      scraper_class.new
+
+      response = Typhoeus.get('http://example.com/page')
+      assert_equal 200, response.code
+      assert_equal 'stub for example.com', response.body
+    end
+  end
+
   describe "#build_page" do
     before do
       stub(scraper).handle_response
