@@ -495,8 +495,7 @@ var onDocumentClick = function (event) {
 };
 
 /** @param {string} url */
-var isSameOrigin = (url) =>
-  url.startsWith(`${location.protocol}//${location.hostname}`);
+var isSameOrigin = (url) => url.startsWith(`${location.origin}/`);
 
 /** The canonical link element, looked up once. */
 /** @type {HTMLLinkElement | null} */
