@@ -41,6 +41,11 @@ test("Clojure operators keep exact matches first", () => {
   assert.deepEqual(search("+", names), ["+", "+'"]);
 });
 
+test("single-character queries match member initials even when the letter repeats", () => {
+  const names = ["String.trim", "String.indexOf", "String.italics", "Intl"];
+  assert.deepEqual(search("i", names), ["Intl", "String.indexOf", "String.italics"]);
+});
+
 test("member separators keep equivalent queries and suffix ranking", () => {
   const names = [
     "Other#method", "Class->method", "Class::method", "Class#method.extra",
