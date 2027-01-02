@@ -15,6 +15,9 @@ import { $ } from "../lib/util.js";
 /** The keys the `arrowScroll` setting swaps with their shifted selves. */
 const ARROW_KEYS = ["ArrowLeft", "ArrowUp", "ArrowRight", "ArrowDown"];
 
+/** The arrow keys that scroll the content rather than navigate history with Alt. */
+const VERTICAL_ARROW_KEYS = ["ArrowUp", "ArrowDown"];
+
 /** A key that types a letter or a digit, in any script. */
 const ALPHANUMERIC_KEY = /^[\p{L}\p{N}]$/u;
 
@@ -140,7 +143,10 @@ export class Shortcuts extends Events {
         return;
       }
       if (this.swapArrowKeysBehavior()) {
-        return this.handleKeydownAltEvent(event, true);
+        if (VERTICAL_ARROW_KEYS.includes(event.key)) {
+          return this.handleKeydownAltEvent(event, true);
+        }
+        return;
       }
     }
 
@@ -311,7 +317,7 @@ export class Shortcuts extends Events {
   handleKeydownAltEvent(event, _force) {
     if (
       !_force &&
-      ARROW_KEYS.includes(event.key) &&
+      VERTICAL_ARROW_KEYS.includes(event.key) &&
       this.swapArrowKeysBehavior()
     ) {
       return this.handleKeydownEvent(event, true);
