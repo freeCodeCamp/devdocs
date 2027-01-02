@@ -36,6 +36,15 @@ let query =
     null); // cursor
 
 function exactMatch() {
+  if (queryLength === 1) {
+    // Only initials match. The last one after a dot scores highest.
+    index = value.lastIndexOf(SEPARATOR + query) + 1;
+    if (index === 0 && !value.startsWith(query)) {
+      return;
+    }
+    return scoreExactMatch();
+  }
+
   index = value.indexOf(query);
   if (!(index >= 0)) {
     return;
@@ -62,10 +71,6 @@ function scoreExactMatch() {
     // as if the query was found at the beginning of the string, minus one.
     if (value.charAt(index - 1) === SEPARATOR) {
       score += index - 1;
-      // Don't match a single-character query unless it's found at the beginning
-      // of the string or is preceded by a dot.
-    } else if (queryLength === 1) {
-      return;
       // (1) Remove one point for each unmatched character up to the nearest
       //     preceding dot or the beginning of the string.
       // (2) Remove one point for each unmatched character following the query.
