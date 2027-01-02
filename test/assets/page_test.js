@@ -55,3 +55,35 @@ test("navigating points the canonical link at the current path", () => {
 
   assert.equal(link.attrs.href, "https://devdocs.io/css/");
 });
+
+test("only intercepts clicks on links with the same origin", (t) => {
+  const link = Object.assign(new EventTarget(), {
+    tagName: "A",
+    target: "",
+    href: "",
+  });
+  define("addEventListener", link.addEventListener.bind(link));
+  define("removeEventListener", link.removeEventListener.bind(link));
+  define("SVGAnimatedString", class {});
+  define("location", new URL("https://devdocs.io/css/"));
+  define("history", { replaceState() {}, pushState() {} });
+  define("document", {
+    ...document,
+    head: { querySelector: () => ({ setAttribute() {} }) },
+  });
+
+  page.start();
+  t.after(() => page.stop());
+
+  const intercepted = (/** @type {string} */ href) => {
+    link.href = href;
+    const click = new Event("click", { cancelable: true });
+    Object.defineProperty(click, "which", { value: 1 });
+    link.dispatchEvent(click);
+    return click.defaultPrevented;
+  };
+
+  assert.equal(intercepted("https://devdocs.io:8443/docs"), false);
+  assert.equal(intercepted("https://devdocs.io.example.org/docs"), false);
+  assert.equal(intercepted("https://devdocs.io/javascript/"), true);
+});
