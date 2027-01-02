@@ -12,7 +12,7 @@ import { Shortcuts } from "../../assets/javascripts/app/shortcuts.js";
  * @param {Shortcuts} shortcuts
  * @param {string} key
  * @param {KeyboardEventInit} modifiers
- * @param {{ type?: string, name?: string, form?: object }} [target] The focused element.
+ * @param {{ type?: string, name?: string, value?: string, form?: object }} [target] The focused element.
  * @returns {boolean} Whether the event was swallowed.
  */
 const press = (shortcuts, key, modifiers, target = {}) => {
@@ -183,4 +183,52 @@ test("arrow keys adjust number and radio inputs instead of navigating", () => {
     assert.deepEqual(triggered, [arrowScroll ? "altDown" : "down"]);
     triggered.length = 0;
   }
+});
+
+test("arrowScroll leaves horizontal arrows to the browser and keeps alt+left/right for history", () => {
+  const shortcuts = new Shortcuts();
+  shortcuts.isMac = false;
+  shortcuts.swapArrowKeysBehavior = () => true;
+  shortcuts.showTip = () => null;
+  /** @type {unknown[]} */
+  const triggered = [];
+  shortcuts.on("all", (name) => triggered.push(name));
+
+  const search = { type: "search", value: "array", form: {} };
+  for (const target of [search, {}]) {
+    assert.equal(press(shortcuts, "ArrowLeft", {}, target), false);
+    assert.equal(press(shortcuts, "ArrowRight", {}, target), false);
+  }
+  assert.deepEqual(triggered, []);
+
+  for (const target of [search, {}]) {
+    assert.equal(press(shortcuts, "ArrowLeft", { altKey: true }, target), true);
+    assert.equal(press(shortcuts, "ArrowRight", { altKey: true }, target), true);
+    assert.deepEqual(triggered, ["superLeft", "superRight"]);
+    triggered.length = 0;
+  }
+
+  assert.equal(press(shortcuts, "ArrowUp", {}, search), true);
+  assert.equal(press(shortcuts, "ArrowDown", {}, search), true);
+  assert.deepEqual(triggered, ["altUp", "altDown"]);
+  triggered.length = 0;
+
+  assert.equal(press(shortcuts, "ArrowUp", { altKey: true }, search), true);
+  assert.equal(press(shortcuts, "ArrowDown", { altKey: true }, search), true);
+  assert.deepEqual(triggered, ["up", "down"]);
+  triggered.length = 0;
+
+  assert.equal(press(shortcuts, "ArrowUp", { shiftKey: true }, search), true);
+  assert.equal(press(shortcuts, "ArrowDown", { shiftKey: true }, search), true);
+  assert.equal(press(shortcuts, "ArrowLeft", { shiftKey: true }, {}), false);
+  assert.equal(press(shortcuts, "ArrowRight", { shiftKey: true }, {}), false);
+  assert.equal(press(shortcuts, "ArrowLeft", { shiftKey: true }, search), false);
+  assert.equal(press(shortcuts, "ArrowRight", { shiftKey: true }, search), false);
+  assert.deepEqual(triggered, ["up", "down", "left", "right"]);
+  triggered.length = 0;
+
+  shortcuts.isMac = true;
+  assert.equal(press(shortcuts, "ArrowLeft", { altKey: true }, {}), false);
+  assert.equal(press(shortcuts, "ArrowRight", { altKey: true }, {}), false);
+  assert.deepEqual(triggered, []);
 });
